@@ -39,7 +39,6 @@ footer {
   font-size: 28px;
 }
 .local-label {
-  margin-left: 4px;
   border: 1px solid #d2dddd;
   border-radius: 6px;
   padding: 3px 7px;
@@ -103,7 +102,6 @@ h1 span {
   border-radius: 22px;
   padding: 30px;
   background: #fff;
-  box-shadow: 0 8px 30px #163e3504;
 }
 .card-heading {
   margin-bottom: 24px;
@@ -120,8 +118,6 @@ h1 span {
 }
 .tag {
   color: #6d817e;
-  font-size: 11px;
-  letter-spacing: 1.2px;
 }
 h2 {
   margin: 0;
@@ -150,9 +146,6 @@ dd {
   padding: 16px 0;
   border-top: 1px solid #edf1f1;
   font-size: 14px;
-}
-.stack-list dd {
-  font-weight: 550;
 }
 .version {
   color: #166958;
@@ -227,7 +220,7 @@ dd {
   margin-top: 22px;
 }
 code {
-  font-family: 'SFMono-Regular', Consolas, monospace;
+  font-family: monospace;
   font-size: 12px;
 }
 .health-actions code {
@@ -328,9 +321,6 @@ footer {
   }
   .card {
     padding: 24px;
-  }
-  .workspace-status {
-    font-size: 12px;
   }
   .health-actions,
   footer {
