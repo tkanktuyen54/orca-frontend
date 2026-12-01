@@ -1,0 +1,127 @@
+<div class="workspace">
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="frontend home">
+      <span class="brand-mark" aria-hidden="true">f.</span>
+      <span>{{ projectName }}</span>
+      <span class="local-label">local</span>
+    </a>
+    <span class="workspace-status"><span class="dot"></span> Workspace ready</span>
+  </header>
+
+  <main>
+    <section class="intro" aria-labelledby="page-title">
+      <p class="eyebrow">YOUR DEVELOPMENT WORKSPACE</p>
+      <h1 id="page-title">
+        A fresh start for <span>{{ projectName }}.</span>
+      </h1>
+      <p class="intro-copy">The foundation is in place. Bring your next idea to life.</p>
+    </section>
+
+    <div class="cards">
+      <section class="card foundation" aria-labelledby="foundation-title">
+        <div class="card-heading">
+          <span class="icon" aria-hidden="true">&lt;/&gt;</span>
+          <span class="tag">READY TO BUILD</span>
+        </div>
+        <h2 id="foundation-title">A solid foundation.</h2>
+        <p class="card-copy">Modern Angular, with the essentials connected.</p>
+        <dl class="stack-list">
+          <div>
+            <dt>Angular</dt>
+            <dd class="version">v{{ angularVersion }}</dd>
+          </div>
+          <div>
+            <dt>Routing</dt>
+            <dd>Configured <span class="check" aria-hidden="true">✓</span></dd>
+          </div>
+          <div>
+            <dt>Styles</dt>
+            <dd>SCSS <span class="check" aria-hidden="true">✓</span></dd>
+          </div>
+          <div>
+            <dt>HttpClient</dt>
+            <dd>Provided <span class="check" aria-hidden="true">✓</span></dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="card backend" aria-labelledby="backend-title">
+        <div class="card-heading">
+          <span class="icon" aria-hidden="true">↔</span>
+          <span class="tag">API CONNECTION</span>
+        </div>
+        <h2 id="backend-title">Meet your backend.</h2>
+        <p class="card-copy">A quick pulse check on your local service.</p>
+
+        <div
+          class="health-panel"
+          aria-live="polite"
+          aria-atomic="true"
+          [attr.aria-busy]="connection() === 'checking'"
+        >
+          <p class="connection-status" [class.online]="connection() === 'online'">
+            <span class="dot" [class.pulsing]="connection() === 'checking'"></span>
+            @switch (connection()) {
+              @case ('online') {
+                Backend online
+              }
+              @case ('checking') {
+                Checking connection…
+              }
+              @default {
+                Waiting for backend
+              }
+            }
+          </p>
+          @if (health(); as response) {
+            <dl class="health-details">
+              <div>
+                <dt>Status</dt>
+                <dd>{{ response.status }}</dd>
+              </div>
+              <div>
+                <dt>Service</dt>
+                <dd>{{ response.service }}</dd>
+              </div>
+              <div>
+                <dt>Java version</dt>
+                <dd>{{ response.javaVersion }}</dd>
+              </div>
+              <div>
+                <dt>Timestamp</dt>
+                <dd>
+                  <time [attr.datetime]="response.timestamp">{{ response.timestamp }}</time>
+                </dd>
+              </div>
+            </dl>
+          } @else {
+            <p class="health-message">
+              @if (connection() === 'checking') {
+                Reaching out to your service. This takes up to five seconds.
+              } @else {
+                Your service is not reachable yet. Start the backend on port 8080, then check again.
+              }
+            </p>
+          }
+        </div>
+        <div class="health-actions">
+          <code>GET /api/health</code>
+          <button type="button" (click)="checkHealth()" [disabled]="connection() === 'checking'">
+            {{ connection() === 'checking' ? 'Checking…' : 'Check again' }}
+          </button>
+        </div>
+      </section>
+    </div>
+
+    <aside class="next-step" aria-label="Next step">
+      <span class="next-label">MAKE IT YOURS</span>
+      <p>Your first canvas is <code>src/app/app.html</code>. Start something great.</p>
+    </aside>
+    <router-outlet />
+  </main>
+
+  <footer>
+    <span>{{ projectName }} / local workspace</span
+    ><span>Built with Angular {{ angularVersion }}</span>
+  </footer>
+</div>
