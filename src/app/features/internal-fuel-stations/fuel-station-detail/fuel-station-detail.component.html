@@ -1,0 +1,438 @@
+<dialog
+  appFuelDialog
+  class="fuel-dialog fuel-drawer fuel-detail"
+  [class.closing]="closing()"
+  aria-labelledby="fuel-detail-title"
+  [attr.aria-busy]="loading()"
+  (dismissed)="close()"
+>
+  <header class="detail-header">
+    <div class="detail-title-row">
+      <h2 id="fuel-detail-title">
+        {{
+          view() === 'history' ? 'Lịch sử hoạt động' : detail()?.name || 'Chi tiết cây dầu nội bộ'
+        }}
+      </h2>
+      <div class="detail-tools">
+        @if (historyId() !== null || menuActions().length) {
+          <div class="detail-tool-group">
+            @if (historyId() !== null) {
+              <button
+                type="button"
+                class="detail-tool"
+                [attr.aria-label]="view() === 'history' ? 'Quay lại chi tiết' : 'Lịch sử hoạt động'"
+                [attr.aria-pressed]="view() === 'history'"
+                (click)="toggleHistory()"
+              >
+                <img src="internal-fuel-stations/history.svg" alt="" />
+              </button>
+            }
+            @if (menuActions().length) {
+              <div class="detail-menu">
+                <button
+                  type="button"
+                  class="detail-tool"
+                  aria-label="Hành động khác"
+                  aria-haspopup="menu"
+                  [attr.aria-expanded]="menuOpen()"
+                  (click)="menuOpen.set(!menuOpen())"
+                >
+                  <img src="internal-fuel-stations/detail-more.svg" alt="" />
+                </button>
+                @if (menuOpen()) {
+                  <div class="detail-menu-list" role="menu">
+                    @for (action of menuActions(); track action) {
+                      <button
+                        type="button"
+                        role="menuitem"
+                        [class.danger]="action === 'delete'"
+                        (click)="action === 'delete' ? confirm('delete') : openEdit(action)"
+                      >
+                        <img
+                          [src]="'internal-fuel-stations/' + actionIcons[action] + '.svg'"
+                          alt=""
+                        />
+                        {{ actionLabels[action] }}
+                      </button>
+                    }
+                  </div>
+                }
+              </div>
+            }
+          </div>
+        }
+        <button
+          hlmBtn
+          variant="outline"
+          size="icon"
+          type="button"
+          class="detail-close"
+          aria-label="Đóng"
+          (click)="close()"
+        >
+          <img src="internal-fuel-stations/close.svg" alt="" />
+        </button>
+      </div>
+    </div>
+    @if (detail(); as item) {
+      <div class="detail-meta">
+        <span class="detail-type"><img src="internal-fuel-stations/lock.svg" alt="" />Nội bộ</span>
+        <span class="detail-divider" aria-hidden="true"></span>
+        <span class="detail-code">{{ code() }}</span>
+        @if (status(); as state) {
+          <span class="detail-divider" aria-hidden="true"></span>
+          <span class="detail-status" [attr.data-status]="state.key">{{ state.label }}</span>
+        }
+      </div>
+    }
+  </header>
+
+  <div class="detail-body">
+    @if (notice()) {
+      <p class="detail-banner" role="alert">
+        <img src="internal-fuel-stations/error-circle.svg" alt="" />{{ notice() }}
+      </p>
+    }
+    @if (loading() && !detail()) {
+      <p class="detail-state" role="status">Đang tải chi tiết cây dầu…</p>
+    } @else if (loadError()) {
+      <div class="detail-state" role="alert">
+        <p class="danger">{{ loadError() }}</p>
+        <button hlmBtn variant="outline" type="button" (click)="retry()">Thử lại</button>
+      </div>
+    } @else if (detail(); as item) {
+      @if (view() === 'history' && historyId() !== null) {
+        <app-fuel-station-history [requestId]="historyId()!" />
+      } @else {
+        @if (request(); as req) {
+          @if (req.reason && (req.status === 'rejected' || req.status === 'revoked')) {
+            <div class="detail-banner detail-reason" role="note">
+              <img src="internal-fuel-stations/error-circle.svg" alt="" />
+              <p>
+                <strong
+                  >{{ req.status === 'rejected' ? 'Lý do từ chối' : 'Lý do thu hồi' }}:</strong
+                >
+                {{ req.reason }}
+              </p>
+            </div>
+          }
+        }
+
+        <section class="detail-card" aria-labelledby="detail-basic">
+          <h3 id="detail-basic">
+            <img src="internal-fuel-stations/section-details.svg" alt="" />Thông tin cơ bản
+          </h3>
+          <div class="detail-card-body">
+            <div class="detail-basic">
+              <div class="detail-field detail-photo">
+                <span class="detail-label">Ảnh đại diện</span>
+                <div class="detail-image">
+                  @if (imageUrl(); as url) {
+                    <img class="detail-photo-img" [src]="url" alt="Ảnh cây dầu" />
+                  } @else {
+                    <span class="detail-placeholder"
+                      ><img src="internal-fuel-stations/detail-placeholder.svg" alt=""
+                    /></span>
+                  }
+                </div>
+              </div>
+              <div class="detail-basic-info">
+                <div class="detail-field">
+                  <span class="detail-label">Người đại diện</span>
+                  @if (item.representative; as person) {
+                    <div class="detail-person">
+                      <span class="detail-initials" aria-hidden="true">{{
+                        initials(person.fullName)
+                      }}</span>
+                      <span class="detail-person-text">
+                        <strong>{{ person.fullName }}</strong>
+                        <small>
+                          <span>{{ person.employeeCode }}</span>
+                          <img src="internal-fuel-stations/detail-dot-muted.svg" alt="" />
+                          <span>{{ person.positionTitle || '—' }}</span>
+                        </small>
+                      </span>
+                      <span class="detail-chevron" aria-hidden="true"
+                        ><img src="internal-fuel-stations/detail-chevron-right.svg" alt=""
+                      /></span>
+                    </div>
+                  } @else {
+                    <p class="detail-value">—</p>
+                  }
+                </div>
+                <div class="detail-field">
+                  <span class="detail-label">Địa chỉ</span>
+                  <p class="detail-value">
+                    {{
+                      item.location?.address?.fullAddress ||
+                        item.location?.address?.addressLine1 ||
+                        '—'
+                    }}
+                  </p>
+                </div>
+              </div>
+            </div>
+            @if (item.note) {
+              <div class="detail-field">
+                <span class="detail-label">Ghi chú</span>
+                <p class="detail-note">{{ item.note }}</p>
+              </div>
+            }
+          </div>
+        </section>
+
+        <section class="detail-card" aria-labelledby="detail-capacity">
+          <h3 id="detail-capacity">
+            <img src="internal-fuel-stations/section-capacity.svg" alt="" />Cấu hình dung tích
+          </h3>
+          <div class="detail-capacity">
+            <ul class="detail-meters">
+              @for (meter of meters(); track meter.tone) {
+                <li [attr.data-tone]="meter.tone">
+                  <span class="meter-label">{{ meter.label }}</span>
+                  <span class="meter-value"
+                    >{{ liters(meter.value) }}
+                    <small>{{ meter.value == null ? '' : percentText(meter) }}</small></span
+                  >
+                  @if (meter.tone !== 'current') {
+                    <span
+                      class="meter-track"
+                      role="meter"
+                      aria-valuemin="0"
+                      aria-valuemax="100"
+                      [attr.aria-label]="meter.label"
+                      [attr.aria-valuenow]="meter.value == null ? null : meter.percent"
+                      ><span class="meter-fill" [style.width.%]="meterWidth(meter)"></span
+                    ></span>
+                  }
+                </li>
+              }
+            </ul>
+            <div class="detail-tank" aria-hidden="true">
+              <span class="tank-cap"></span>
+              <span class="tank-body">
+                <span class="tank-fill" [style.height.%]="meters()[3].percent"></span>
+                @if (meters()[1].value != null) {
+                  <span class="tank-line po" [style.bottom.%]="meters()[1].percent"></span>
+                }
+                @if (meters()[2].value != null) {
+                  <span class="tank-line pump" [style.bottom.%]="meters()[2].percent"></span>
+                }
+              </span>
+            </div>
+          </div>
+        </section>
+
+        <section class="detail-card" aria-labelledby="detail-barem">
+          <h3 id="detail-barem">
+            <img src="internal-fuel-stations/section-barem.svg" alt="" />Barem cột dầu
+          </h3>
+          <div class="detail-card-body">
+            @if (tank()?.barem; as barem) {
+              <div class="detail-file">
+                <span class="file-icon" aria-hidden="true">
+                  <img class="file-body" src="internal-fuel-stations/detail-file.svg" alt="" />
+                  <img class="file-fold" src="internal-fuel-stations/detail-file-fold.svg" alt="" />
+                  <span class="file-format">{{ extension(barem.sourceFileName) }}</span>
+                </span>
+                <span class="file-name">{{ barem.sourceFileName }}</span>
+                <button
+                  type="button"
+                  class="file-download"
+                  aria-label="Tải file barem"
+                  [disabled]="downloadBusy()"
+                  (click)="downloadBarem()"
+                >
+                  <img src="internal-fuel-stations/detail-download.svg" alt="" />
+                </button>
+              </div>
+            } @else {
+              <p class="detail-value muted">Chưa có file barem.</p>
+            }
+          </div>
+        </section>
+
+        <section class="detail-card" aria-labelledby="detail-sensor">
+          <h3 id="detail-sensor">
+            <img src="internal-fuel-stations/section-sensor.svg" alt="" />Sensor Igas
+            @if (tank()?.sensor; as sensor) {
+              <span class="sensor-tag" [class.online]="sensor.isConnected">
+                <img
+                  [src]="
+                    sensor.isConnected
+                      ? 'internal-fuel-stations/detail-sensor-online.svg'
+                      : 'internal-fuel-stations/detail-sensor-offline.svg'
+                  "
+                  alt=""
+                />{{ sensor.isConnected ? 'Đã kết nối' : 'Mất kết nối' }}
+              </span>
+            }
+          </h3>
+          <div class="detail-card-body">
+            @if (tank()?.sensor; as sensor) {
+              <dl class="sensor-info">
+                <div>
+                  <dt><img src="internal-fuel-stations/sensor-tag.svg" alt="" />Sensor</dt>
+                  <dd>
+                    @if (sensor.name) {
+                      <span>{{ sensor.name }}</span>
+                      <img src="internal-fuel-stations/detail-dot-dark.svg" alt="" />
+                    }
+                    <span>{{
+                      sensor.code || sensor.externalSensorKey || sensor.sensorExternalId
+                    }}</span>
+                  </dd>
+                </div>
+                <div>
+                  <dt><img src="internal-fuel-stations/clock.svg" alt="" />Cập nhật gần nhất</dt>
+                  <dd>{{ localDate(sensor.lastReadingAtUtc) }}</dd>
+                </div>
+              </dl>
+              @if (!sensor.isConnected) {
+                <p class="detail-banner" role="alert">
+                  <img src="internal-fuel-stations/error-circle.svg" alt="" />Mất kết nối. Liên hệ
+                  với Igas để kiểm tra lại sensor hoặc API!
+                </p>
+              } @else if (sensor.messageCode) {
+                <p class="detail-banner warning">
+                  <img src="internal-fuel-stations/warning.svg" alt="" />{{
+                    sensorMessage(sensor.messageCode, sensor.message)
+                  }}
+                </p>
+              }
+            } @else {
+              <p class="detail-value muted">Chưa liên kết sensor.</p>
+            }
+          </div>
+        </section>
+      }
+    }
+  </div>
+
+  @if (view() === 'detail' && (transitions().length || edits().length)) {
+    <footer class="detail-footer">
+      <div class="detail-actions">
+        @if (transitions().includes('revoke')) {
+          <button
+            hlmBtn
+            type="button"
+            variant="outline"
+            class="action-revoke"
+            (click)="confirm('revoke')"
+          >
+            <img src="internal-fuel-stations/detail-recall.svg" alt="" />{{ actionLabels.revoke }}
+          </button>
+        }
+        @for (action of edits(); track action) {
+          <button
+            hlmBtn
+            type="button"
+            [variant]="action === 'submit' ? 'default' : 'outline'"
+            [class.action-approve]="action === 'submit'"
+            [class.action-revoke]="action !== 'submit'"
+            (click)="openEdit(action)"
+          >
+            @if (action === 'submit') {
+              <img src="internal-fuel-stations/detail-approve.svg" alt="" />
+            } @else {
+              <img src="internal-fuel-stations/edit.svg" alt="" />
+            }
+            {{ actionLabels[action] }}
+          </button>
+        }
+      </div>
+      <div class="detail-actions">
+        @if (transitions().includes('reject')) {
+          <button
+            hlmBtn
+            type="button"
+            variant="outline"
+            class="action-reject"
+            (click)="confirm('reject')"
+          >
+            <img src="internal-fuel-stations/reject.svg" alt="" />{{ actionLabels.reject }}
+          </button>
+        }
+        @if (transitions().includes('approve')) {
+          <button hlmBtn type="button" class="action-approve" (click)="confirm('approve')">
+            <img src="internal-fuel-stations/detail-approve.svg" alt="" />{{ actionLabels.approve }}
+          </button>
+        }
+      </div>
+    </footer>
+  }
+</dialog>
+
+@if (confirmation(); as action) {
+  <dialog
+    appFuelDialog
+    class="fuel-dialog detail-confirm"
+    aria-labelledby="fuel-detail-confirm-title"
+    aria-describedby="fuel-detail-confirm-text"
+    (dismissed)="dismissConfirmation()"
+  >
+    <header>
+      <h2 id="fuel-detail-confirm-title">{{ actionLabels[action] }} yêu cầu</h2>
+    </header>
+    <div class="fuel-dialog-body">
+      <p id="fuel-detail-confirm-text">
+        @switch (action) {
+          @case ('approve') {
+            Xác nhận phê duyệt yêu cầu {{ request()?.requestCode }}? Hệ thống sẽ tạo cây dầu chính
+            thức ở trạng thái Chưa hoạt động.
+          }
+          @case ('reject') {
+            Xác nhận từ chối yêu cầu {{ request()?.requestCode }}?
+          }
+          @case ('revoke') {
+            Xác nhận thu hồi yêu cầu {{ request()?.requestCode }}? Yêu cầu sẽ chuyển sang trạng thái
+            Đã thu hồi.
+          }
+          @case ('delete') {
+            Xác nhận xoá yêu cầu {{ request()?.requestCode }}? Dữ liệu sau khi xoá không thể khôi
+            phục.
+          }
+        }
+      </p>
+      @if (action === 'reject') {
+        <label for="fuel-detail-reason">Lý do từ chối <span class="danger">*</span></label>
+        <textarea
+          id="fuel-detail-reason"
+          rows="3"
+          maxlength="1000"
+          required
+          [attr.aria-invalid]="!!actionError() && !reason().trim()"
+          [ngModel]="reason()"
+          (ngModelChange)="reason.set($event)"
+        ></textarea>
+      }
+      @if (actionError()) {
+        <p class="danger detail-error" role="alert">{{ actionError() }}</p>
+      }
+    </div>
+    <footer>
+      <button
+        hlmBtn
+        type="button"
+        variant="outline"
+        [disabled]="actionBusy()"
+        (click)="dismissConfirmation()"
+      >
+        Huỷ
+      </button>
+      @if (conflict()) {
+        <button hlmBtn type="button" (click)="reloadAfterConflict()">Tải lại</button>
+      } @else {
+        <button
+          hlmBtn
+          type="button"
+          [variant]="action === 'reject' || action === 'delete' ? 'destructive' : 'default'"
+          [disabled]="actionBusy()"
+          (click)="apply()"
+        >
+          {{ actionBusy() ? 'Đang xử lý…' : actionLabels[action] }}
+        </button>
+      }
+    </footer>
+  </dialog>
+}

@@ -1,0 +1,829 @@
+<dialog
+  appFuelDialog
+  class="fuel-dialog fuel-drawer fuel-editor"
+  aria-labelledby="fuel-editor-title"
+  [attr.aria-busy]="operation() !== null"
+  (dismissed)="close()"
+>
+  <header>
+    <h2 id="fuel-editor-title">{{ title() }}</h2>
+    <button
+      hlmBtn
+      type="button"
+      size="icon"
+      variant="outline"
+      aria-label="Đóng"
+      [disabled]="operation() !== null"
+      (click)="close()"
+    >
+      <img src="internal-fuel-stations/close.svg" alt="" />
+    </button>
+  </header>
+
+  @if (banner()) {
+    <div class="editor-banner" role="alert">{{ banner() }}</div>
+  }
+
+  @if (operation() === 'load') {
+    <div class="fuel-dialog-body loading" role="status">Đang tải yêu cầu…</div>
+  } @else if (loadFailed()) {
+    <div class="fuel-dialog-body loading">
+      <button hlmBtn type="button" variant="outline" (click)="loadDraft()">Tải lại yêu cầu</button>
+    </div>
+  } @else {
+    <form
+      id="fuel-editor-form"
+      class="fuel-dialog-body editor-body"
+      novalidate
+      (ngSubmit)="save(true)"
+    >
+      <fieldset [disabled]="!isEditable() || operation() === 'save' || operation() === 'submit'">
+        <section class="editor-stage" aria-labelledby="editor-basic-title">
+          <ng-container
+            *ngTemplateOutlet="
+              stageTitle;
+              context: {
+                index: 1,
+                id: 'editor-basic-title',
+                title: 'Thông tin cơ bản',
+                description: 'Nhập thông tin cơ bản của cây dầu nội bộ.',
+              }
+            "
+          />
+          <div class="stage-body">
+            <div class="basic-fields">
+              <div class="field photo-field">
+                <span class="field-label">Ảnh đại diện</span>
+                <div class="photo-frame" [class.photo-set]="imageUrl()">
+                  @if (imageUrl()) {
+                    <img class="station-photo" [src]="imageUrl()" alt="Ảnh đại diện cây dầu" />
+                  } @else {
+                    <img src="internal-fuel-stations/form-placeholder.svg" alt="" />
+                  }
+                  @if (imageFileId() !== null) {
+                    <button
+                      hlmBtn
+                      type="button"
+                      size="icon-xs"
+                      class="remove-photo"
+                      aria-label="Xóa ảnh"
+                      [disabled]="operation() !== null"
+                      (click)="removeImage()"
+                    >
+                      <img src="internal-fuel-stations/close.svg" alt="" />
+                    </button>
+                  }
+                </div>
+                <input
+                  #photoInput
+                  type="file"
+                  accept="image/*"
+                  hidden
+                  (change)="pickImage(photoInput)"
+                />
+                <button
+                  hlmBtn
+                  type="button"
+                  variant="outline"
+                  id="fuel-editor-image"
+                  [attr.aria-describedby]="
+                    errors().image?.length ? 'fuel-editor-image-error' : null
+                  "
+                  [disabled]="operation() !== null"
+                  (click)="photoInput.click()"
+                >
+                  {{ operation() === 'image' ? 'Đang tải ảnh…' : 'Tải ảnh lên' }}
+                </button>
+                <ng-container *ngTemplateOutlet="fieldError; context: { $implicit: 'image' }" />
+              </div>
+
+              <div class="basic-details">
+                <div class="field">
+                  <label for="fuel-editor-name">Tên cây dầu <span class="required">*</span></label>
+                  <input
+                    id="fuel-editor-name"
+                    name="name"
+                    type="text"
+                    maxlength="40"
+                    required
+                    placeholder="Nhập tên cây dầu"
+                    [ngModel]="form().name"
+                    (ngModelChange)="set('name', $event)"
+                    [attr.aria-invalid]="!!errors().name?.length"
+                    [attr.aria-describedby]="
+                      errors().name?.length ? 'fuel-editor-name-error' : null
+                    "
+                  />
+                  <ng-container *ngTemplateOutlet="fieldError; context: { $implicit: 'name' }" />
+                </div>
+                <div class="field">
+                  <label for="fuel-editor-representative"
+                    >Người đại diện <span class="required">*</span></label
+                  >
+                  <select
+                    id="fuel-editor-representative"
+                    name="representative"
+                    required
+                    [class.placeholder]="form().representative === null"
+                    [ngModel]="form().representative"
+                    (ngModelChange)="set('representative', $event)"
+                    [attr.aria-invalid]="!!errors().representative?.length"
+                    [attr.aria-describedby]="
+                      errors().representative?.length ? 'fuel-editor-representative-error' : null
+                    "
+                  >
+                    <option [ngValue]="null">Chọn người đại diện</option>
+                    @for (person of representativeOptions(); track person.employeeId) {
+                      <option [ngValue]="person.employeeId">
+                        {{ person.employeeCode }} - {{ person.fullName }}
+                      </option>
+                    }
+                  </select>
+                  <ng-container
+                    *ngTemplateOutlet="fieldError; context: { $implicit: 'representative' }"
+                  />
+                </div>
+                <div class="field">
+                  <label for="fuel-editor-address">Địa chỉ <span class="required">*</span></label>
+                  <input
+                    id="fuel-editor-address"
+                    name="address"
+                    type="text"
+                    required
+                    placeholder="Nhập địa chỉ"
+                    [ngModel]="form().address"
+                    (ngModelChange)="set('address', $event)"
+                    [attr.aria-invalid]="!!errors().address?.length"
+                    [attr.aria-describedby]="
+                      errors().address?.length ? 'fuel-editor-address-error' : null
+                    "
+                  />
+                  <ng-container *ngTemplateOutlet="fieldError; context: { $implicit: 'address' }" />
+                </div>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="fuel-editor-note">Ghi chú</label>
+              <textarea
+                id="fuel-editor-note"
+                name="note"
+                rows="4"
+                maxlength="1000"
+                placeholder="Nhập thông tin ghi chú..."
+                [ngModel]="form().note"
+                (ngModelChange)="set('note', $event)"
+                [attr.aria-invalid]="!!errors().note?.length"
+                [attr.aria-describedby]="errors().note?.length ? 'fuel-editor-note-error' : null"
+              ></textarea>
+              <ng-container *ngTemplateOutlet="fieldError; context: { $implicit: 'note' }" />
+            </div>
+          </div>
+        </section>
+
+        <section class="editor-stage" aria-labelledby="editor-sensor-title">
+          <ng-container
+            *ngTemplateOutlet="
+              stageTitle;
+              context: {
+                index: 2,
+                id: 'editor-sensor-title',
+                title: 'Kết nối sensor',
+                description: 'Kết nối sensor Igas để lấy dữ liệu cây dầu.',
+              }
+            "
+          />
+          <div class="stage-body">
+            <div class="sensor-callout warning">
+              <img src="internal-fuel-stations/warning.svg" alt="" />
+              <div>
+                <strong>Yêu cầu vendor cài đặt sensor</strong>
+                <p>
+                  Vendor phải cài đặt và kết nối sensor vào hệ thống Igas trước. Nếu danh sách trống
+                  hoặc không lấy được dữ liệu, hãy liên hệ vendor để kiểm tra.
+                </p>
+              </div>
+            </div>
+            <div class="field">
+              <label for="fuel-editor-sensor">Sensor Igas <span class="required">*</span></label>
+              <div class="sensor-controls">
+                <select
+                  id="fuel-editor-sensor"
+                  name="sensor"
+                  required
+                  [class.placeholder]="!form().sensor"
+                  [ngModel]="form().sensor"
+                  (ngModelChange)="set('sensor', $event)"
+                  [disabled]="loadingSensors() || operation() !== null"
+                  [attr.aria-invalid]="!!errors().sensor?.length"
+                  [attr.aria-describedby]="
+                    errors().sensor?.length ? 'fuel-editor-sensor-error' : 'fuel-editor-sensor-help'
+                  "
+                >
+                  <option value="">
+                    {{ loadingSensors() ? 'Đang tải sensor…' : 'Chọn sensor Igas' }}
+                  </option>
+                  @for (sensor of sensorChoices(); track sensor.sensorExternalId) {
+                    <option [value]="sensor.sensorExternalId">
+                      {{ sensor.name }}{{ sensor.name !== sensor.code ? ' - ' + sensor.code : '' }}
+                    </option>
+                  }
+                </select>
+                <button
+                  hlmBtn
+                  type="button"
+                  variant="outline"
+                  class="green-outline"
+                  [disabled]="!form().sensor || operation() !== null"
+                  (click)="checkSensor()"
+                >
+                  {{
+                    operation() === 'sensor'
+                      ? 'Đang kiểm tra…'
+                      : reading() || errors().sensor
+                        ? 'Thử lại'
+                        : 'Kiểm tra kết nối'
+                  }}
+                </button>
+              </div>
+              <p id="fuel-editor-sensor-help" class="field-help">
+                Chỉ hiển thị các sensor chưa liên kết với cây dầu.
+              </p>
+              <ng-container *ngTemplateOutlet="fieldError; context: { $implicit: 'sensor' }" />
+              @if (sensorOptionsError()) {
+                <div class="sensor-retry" role="status">
+                  <span>{{ sensorOptionsError() }}</span>
+                  <button
+                    hlmBtn
+                    type="button"
+                    size="xs"
+                    variant="outline"
+                    (click)="loadSensorOptions()"
+                  >
+                    Tải lại danh sách
+                  </button>
+                </div>
+              }
+            </div>
+
+            @if (reading(); as sensor) {
+              @let failure = readingError(sensor);
+              <div
+                class="sensor-callout"
+                [class.failure]="failure"
+                [class.success]="!failure"
+                role="status"
+              >
+                <img
+                  [src]="
+                    failure
+                      ? 'internal-fuel-stations/error-circle.svg'
+                      : 'internal-fuel-stations/success.svg'
+                  "
+                  alt=""
+                />
+                <div>
+                  <strong>{{ failure || 'Lấy dữ liệu thành công!' }}</strong>
+                  @if (!failure) {
+                    <dl class="reading">
+                      <dt>Cập nhật gần nhất</dt>
+                      <dd>{{ formatDate(sensor.lastReadingAtUtc) }}</dd>
+                      <dt>Sensor</dt>
+                      <dd>{{ sensor.name || sensor.code || form().sensor }}</dd>
+                      <dt>Chiều cao đọc được</dt>
+                      <dd>{{ sensor.lastHeightCm | number }} cm</dd>
+                      <dt>Phản hồi</dt>
+                      <dd>
+                        {{ sensor.responseTimeMs == null ? '—' : sensor.responseTimeMs + ' ms' }}
+                      </dd>
+                    </dl>
+                  }
+                </div>
+              </div>
+            }
+          </div>
+        </section>
+
+        <section class="editor-stage" aria-labelledby="editor-barem-title">
+          <ng-container
+            *ngTemplateOutlet="
+              stageTitle;
+              context: {
+                index: 3,
+                id: 'editor-barem-title',
+                title: 'Barem dầu',
+                description: 'Upload barem dầu quy đổi chiều cao và lượng dầu trong bể.',
+              }
+            "
+          />
+          <div class="stage-body">
+            <div class="field">
+              <span class="field-label">Upload barem dầu <span class="required">*</span></span>
+              <input
+                #baremInput
+                type="file"
+                hidden
+                accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                (change)="pickBarem(baremInput)"
+              />
+              @if (barem(); as attachment) {
+                <div class="attachment">
+                  <div class="document-icon">
+                    <img src="internal-fuel-stations/document-outline.svg" alt="" />
+                    <span>XLSX</span>
+                  </div>
+                  <div class="attachment-name">
+                    <strong>{{ attachment.name }}</strong>
+                    <span>
+                      @if (attachment.size !== undefined) {
+                        {{ attachment.size / 1024 | number: '1.0-1' }} KB ·
+                      }
+                      {{ operation() === 'barem' ? 'Đang xử lý…' : 'Đã tải lên' }}
+                    </span>
+                  </div>
+                  <button
+                    hlmBtn
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    aria-label="Xóa file barem"
+                    [disabled]="operation() !== null"
+                    (click)="removeBarem()"
+                  >
+                    <img src="internal-fuel-stations/remove.svg" alt="" />
+                  </button>
+                </div>
+                <div class="attachment-actions">
+                  <button
+                    hlmBtn
+                    type="button"
+                    variant="outline"
+                    id="fuel-editor-barem"
+                    [attr.aria-expanded]="previewOpen()"
+                    [attr.aria-describedby]="
+                      errors().barem?.length ? 'fuel-editor-barem-error' : null
+                    "
+                    [disabled]="operation() !== null"
+                    (click)="togglePreview()"
+                  >
+                    {{ previewOpen() ? 'Ẩn bản xem trước' : 'Xem trước Barem' }}
+                  </button>
+                  <button
+                    hlmBtn
+                    type="button"
+                    variant="ghost"
+                    [disabled]="operation() !== null"
+                    (click)="baremInput.click()"
+                  >
+                    Thay file
+                  </button>
+                  <button
+                    hlmBtn
+                    type="button"
+                    variant="ghost"
+                    aria-label="Tải file barem"
+                    size="icon"
+                    [disabled]="operation() !== null"
+                    (click)="download('barem')"
+                  >
+                    <img src="internal-fuel-stations/download.svg" alt="" />
+                  </button>
+                </div>
+              } @else {
+                <div
+                  class="drop-area"
+                  [class.dragging]="dragging()"
+                  (dragover)="dragBarem($event)"
+                  (dragleave)="dragging.set(false)"
+                  (drop)="dropBarem($event)"
+                >
+                  <img src="internal-fuel-stations/upload.svg" alt="" />
+                  <strong>{{
+                    operation() === 'barem' ? 'Đang tải lên…' : 'Kéo thả file vào đây'
+                  }}</strong>
+                  <span>hoặc click để chọn · .xlsx · tối đa 10 MB</span>
+                  <button
+                    hlmBtn
+                    type="button"
+                    variant="outline"
+                    id="fuel-editor-barem"
+                    [attr.aria-describedby]="
+                      errors().barem?.length ? 'fuel-editor-barem-error' : null
+                    "
+                    [disabled]="operation() !== null"
+                    (click)="baremInput.click()"
+                  >
+                    <img src="internal-fuel-stations/upload-file.svg" alt="" /> Chọn file
+                  </button>
+                  <button
+                    hlmBtn
+                    type="button"
+                    size="xs"
+                    variant="link"
+                    [disabled]="operation() !== null"
+                    (click)="download('template')"
+                  >
+                    <img src="internal-fuel-stations/download.svg" alt="" /> Tải file template mẫu
+                  </button>
+                </div>
+              }
+              <ng-container *ngTemplateOutlet="fieldError; context: { $implicit: 'barem' }" />
+            </div>
+
+            @if (previewOpen() && curve(); as preview) {
+              <div class="barem-preview">
+                <table>
+                  <caption>
+                    Bảng quy đổi Barem ·
+                    {{
+                      preview.pointCount | number
+                    }}
+                    điểm
+                  </caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Chiều cao H (cm)</th>
+                      <th scope="col">Dung tích (L)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (point of previewPoints(); track point.sortOrder) {
+                      <tr>
+                        <td>{{ point.heightCm | number }}</td>
+                        <td>{{ point.volumeLiters | number }}</td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+                @if (previewPageCount() > 1) {
+                  <div class="preview-pages">
+                    <button
+                      hlmBtn
+                      type="button"
+                      size="xs"
+                      variant="outline"
+                      [disabled]="previewPage() === 0"
+                      (click)="movePreviewPage(-1)"
+                    >
+                      Trước
+                    </button>
+                    <span>Trang {{ previewPage() + 1 }} / {{ previewPageCount() }}</span>
+                    <button
+                      hlmBtn
+                      type="button"
+                      size="xs"
+                      variant="outline"
+                      [disabled]="previewPage() + 1 >= previewPageCount()"
+                      (click)="movePreviewPage(1)"
+                    >
+                      Sau
+                    </button>
+                  </div>
+                }
+              </div>
+            }
+          </div>
+        </section>
+
+        <section class="editor-stage" aria-labelledby="editor-capacity-title">
+          <ng-container
+            *ngTemplateOutlet="
+              stageTitle;
+              context: {
+                index: 4,
+                id: 'editor-capacity-title',
+                title: 'Cấu hình dung tích',
+                description: 'Cấu hình dung tích và barem quy đổi của cây dầu nội bộ.',
+              }
+            "
+          />
+          <div class="stage-body">
+            <div class="capacity-fields">
+              <div class="capacity-values">
+                <div class="field">
+                  <label for="fuel-editor-capacity"
+                    >Dung tích tối đa (L) <span class="required">*</span></label
+                  >
+                  <div class="with-unit">
+                    <input
+                      id="fuel-editor-capacity"
+                      name="capacity"
+                      type="number"
+                      min="0"
+                      step="any"
+                      required
+                      placeholder="VD: 5,000"
+                      [ngModel]="form().capacity"
+                      (ngModelChange)="set('capacity', $event)"
+                      [attr.aria-invalid]="!!errors().capacity?.length"
+                      [attr.aria-describedby]="
+                        errors().capacity?.length
+                          ? 'fuel-editor-capacity-error'
+                          : 'fuel-editor-capacity-help'
+                      "
+                    />
+                    <span class="unit" aria-hidden="true">L</span>
+                  </div>
+                  <p id="fuel-editor-capacity-help" class="field-help">
+                    Nhập dung tích để xem tỉ lệ % theo mức dầu.
+                  </p>
+                  <ng-container
+                    *ngTemplateOutlet="fieldError; context: { $implicit: 'capacity' }"
+                  />
+                </div>
+
+                <div class="field current-volume">
+                  <label for="fuel-editor-currentVolume" class="metric-label"
+                    >Lượng dầu hiện tại (L) <span class="required">*</span></label
+                  >
+                  <div class="with-unit">
+                    <input
+                      id="fuel-editor-currentVolume"
+                      readonly
+                      [value]="currentVolume() === null ? '—' : (currentVolume() | number)"
+                      [attr.aria-invalid]="!!errors().currentVolume?.length"
+                      [attr.aria-describedby]="
+                        errors().currentVolume?.length ? 'fuel-editor-currentVolume-error' : null
+                      "
+                    />
+                    <span class="unit">{{
+                      currentVolume() === null ? 'Chờ số đo và barem...' : 'L'
+                    }}</span>
+                  </div>
+                  @if (currentVolume() !== null) {
+                    <p class="field-help reading-source">
+                      <img src="internal-fuel-stations/success.svg" alt="" /> Đọc từ sensor:
+                      {{ reading()?.name || form().sensor }}
+                    </p>
+                  }
+                  <ng-container
+                    *ngTemplateOutlet="fieldError; context: { $implicit: 'currentVolume' }"
+                  />
+                </div>
+
+                <div class="field pump-threshold">
+                  <label for="fuel-editor-threshold" class="metric-label"
+                    >Ngưỡng bơm tối thiểu <span class="required">*</span></label
+                  >
+                  <div
+                    class="threshold-modes"
+                    role="group"
+                    aria-label="Đơn vị ngưỡng bơm tối thiểu"
+                  >
+                    <button
+                      hlmBtn
+                      variant="ghost"
+                      size="xs"
+                      type="button"
+                      [attr.aria-pressed]="form().thresholdMode === 'liters'"
+                      (click)="changeThresholdMode('liters')"
+                    >
+                      Lít (L)
+                    </button>
+                    <button
+                      hlmBtn
+                      variant="ghost"
+                      size="xs"
+                      type="button"
+                      [attr.aria-pressed]="form().thresholdMode === 'height'"
+                      (click)="changeThresholdMode('height')"
+                    >
+                      Chiều cao (cm)
+                    </button>
+                  </div>
+                  <div class="with-unit">
+                    <input
+                      id="fuel-editor-threshold"
+                      name="threshold"
+                      type="number"
+                      min="0"
+                      step="any"
+                      required
+                      [placeholder]="form().thresholdMode === 'liters' ? 'VD: 5,000' : 'VD: 25'"
+                      [ngModel]="form().threshold"
+                      (ngModelChange)="set('threshold', $event)"
+                      [attr.aria-invalid]="!!errors().threshold?.length"
+                      [attr.aria-describedby]="
+                        errors().threshold?.length ? 'fuel-editor-threshold-error' : null
+                      "
+                    />
+                    <span class="unit">{{ form().thresholdMode === 'liters' ? 'L' : 'cm' }}</span>
+                  </div>
+                  @if (form().thresholdMode === 'height' && thresholdLiters() !== null) {
+                    <p class="field-help">
+                      ≈ {{ formatLiters(thresholdLiters()) }} (theo bảng barem)
+                    </p>
+                  }
+                  <ng-container
+                    *ngTemplateOutlet="fieldError; context: { $implicit: 'threshold' }"
+                  />
+                </div>
+              </div>
+
+              <div class="tank-preview">
+                <span>XEM TRƯỚC</span>
+                <div class="tank-cap" aria-hidden="true"></div>
+                <div class="tank" aria-hidden="true">
+                  <div
+                    class="tank-fill"
+                    [style.height.%]="percent(currentVolume(), form().capacity)"
+                  ></div>
+                  @if (trigger() !== null && form().capacity) {
+                    <div
+                      class="tank-po"
+                      [style.bottom.%]="percent(trigger(), form().capacity)"
+                    ></div>
+                  }
+                  @if (thresholdLiters() !== null && form().capacity) {
+                    <div
+                      class="tank-minimum"
+                      [style.bottom.%]="percent(thresholdLiters(), form().capacity)"
+                    ></div>
+                  }
+                </div>
+                <dl>
+                  <div class="tank-current-label">
+                    <dt>Hiện tại</dt>
+                    <dd>
+                      {{
+                        currentVolume() !== null && form().capacity
+                          ? (percent(currentVolume(), form().capacity) | number: '1.0-1') + '%'
+                          : '—%'
+                      }}
+                    </dd>
+                  </div>
+                  <div class="tank-po-label">
+                    <dt>K/H PO</dt>
+                    <dd>
+                      {{
+                        trigger() !== null && form().capacity
+                          ? (percent(trigger(), form().capacity) | number: '1.0-1') + '%'
+                          : '—%'
+                      }}
+                    </dd>
+                  </div>
+                  <div class="tank-minimum-label">
+                    <dt>Min VH</dt>
+                    <dd>
+                      {{
+                        thresholdLiters() !== null && form().capacity
+                          ? (percent(thresholdLiters(), form().capacity) | number: '1.0-1') + '%'
+                          : '—%'
+                      }}
+                    </dd>
+                  </div>
+                </dl>
+              </div>
+            </div>
+
+            <div class="po-config">
+              <h4 class="metric-label">Ngưỡng kích hoạt PO (L)</h4>
+              <p class="field-help">Tính tự động theo công thức:</p>
+              <div class="po-formula">
+                <ng-container
+                  *ngTemplateOutlet="
+                    poField;
+                    context: {
+                      field: 'average',
+                      label: 'Cấp phát bình quân ngày',
+                      unit: 'L/ngày',
+                      example: 'VD: 100',
+                    }
+                  "
+                />
+                <span class="operator" aria-hidden="true">×</span>
+                <ng-container
+                  *ngTemplateOutlet="
+                    poField;
+                    context: {
+                      field: 'leadTime',
+                      label: 'Thời hạn giao hàng NCC',
+                      unit: 'ngày',
+                      example: 'VD: 3',
+                    }
+                  "
+                />
+                <span class="operator" aria-hidden="true">+</span>
+                <ng-container
+                  *ngTemplateOutlet="
+                    poField;
+                    context: {
+                      field: 'minimumStock',
+                      label: 'Lượng dầu tồn tối thiểu',
+                      unit: 'L',
+                      example: 'VD: 500',
+                    }
+                  "
+                />
+              </div>
+              <div class="po-result">
+                <span class="operator" aria-hidden="true">=</span>
+                <output aria-label="Mức dầu kích hoạt PO">{{
+                  trigger() === null ? 'Điền các giá trị trên để tính' : formatLiters(trigger())
+                }}</output>
+              </div>
+            </div>
+          </div>
+        </section>
+      </fieldset>
+    </form>
+  }
+
+  <footer>
+    <button
+      hlmBtn
+      type="button"
+      variant="outline"
+      size="lg"
+      [disabled]="operation() !== null"
+      (click)="close()"
+    >
+      <img src="internal-fuel-stations/close.svg" alt="" /> Hủy
+    </button>
+    <div class="footer-actions">
+      @if (isEditable()) {
+        <button
+          hlmBtn
+          type="button"
+          variant="outline"
+          size="lg"
+          class="green-outline"
+          [disabled]="operation() !== null"
+          (click)="save(false)"
+        >
+          <img src="internal-fuel-stations/save.svg" alt="" />
+          {{ operation() === 'save' ? 'Đang lưu…' : 'Lưu nháp' }}
+        </button>
+      }
+      @if (canSubmit()) {
+        <button
+          hlmBtn
+          type="submit"
+          form="fuel-editor-form"
+          size="lg"
+          [disabled]="operation() !== null"
+        >
+          <img class="submit-icon" src="internal-fuel-stations/plus.svg" alt="" />
+          {{
+            operation() === 'submit'
+              ? 'Đang gửi…'
+              : panel().kind === 'create'
+                ? 'Tạo mới'
+                : 'Gửi phê duyệt'
+          }}
+        </button>
+      }
+    </div>
+  </footer>
+</dialog>
+
+<ng-template
+  #stageTitle
+  let-index="index"
+  let-id="id"
+  let-title="title"
+  let-description="description"
+>
+  <div class="stage-title">
+    <span class="stage-index">{{ index }}</span>
+    <div>
+      <h3 [id]="id">{{ title }}</h3>
+      <p>{{ description }}</p>
+    </div>
+  </div>
+</ng-template>
+
+<ng-template #fieldError let-field>
+  @if (fieldIssues(field); as issues) {
+    <div class="field-error" [id]="'fuel-editor-' + field + '-error'">
+      @for (issue of issues; track issue) {
+        <p>{{ issue }}</p>
+      }
+    </div>
+  }
+</ng-template>
+
+<ng-template #poField let-field="field" let-label="label" let-unit="unit" let-example="example">
+  <div class="field">
+    <label [for]="'fuel-editor-' + field">{{ label }}</label>
+    <div class="with-unit">
+      <input
+        [id]="'fuel-editor-' + field"
+        [name]="field"
+        type="number"
+        min="0"
+        required
+        [step]="field === 'leadTime' ? 1 : 'any'"
+        [placeholder]="example"
+        [ngModel]="poValue(field)"
+        (ngModelChange)="set(field, $event)"
+        [attr.aria-invalid]="!!fieldIssues(field)?.length"
+        [attr.aria-describedby]="
+          fieldIssues(field)?.length ? 'fuel-editor-' + field + '-error' : null
+        "
+      />
+      <span class="unit">{{ unit }}</span>
+    </div>
+    <ng-container *ngTemplateOutlet="fieldError; context: { $implicit: field }" />
+  </div>
+</ng-template>

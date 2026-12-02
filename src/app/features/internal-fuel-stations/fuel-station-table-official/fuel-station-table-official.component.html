@@ -1,0 +1,157 @@
+<table class="fuel-table official-table">
+  <thead>
+    <tr>
+      @for (column of officialColumns; track column.key) {
+        @if (visible(column.key)) {
+          <th scope="col" [attr.data-column]="column.key">{{ column.title }}</th>
+        }
+      }
+    </tr>
+    <tr class="column-filters">
+      @for (column of officialColumns; track column.key) {
+        @if (visible(column.key)) {
+          <td>
+            @switch (column.key) {
+              @case ('name') {
+                <input
+                  aria-label="Tên cây dầu"
+                  placeholder="Chọn cây dầu"
+                  [ngModel]="search()"
+                  (ngModelChange)="searchChanged.emit($event)"
+                />
+              }
+              @case ('status') {
+                <select
+                  aria-label="Trạng thái cây dầu"
+                  [ngModel]="filters().status ?? ''"
+                  (ngModelChange)="changeFilter('status', $event)"
+                >
+                  <option value="">Trạng thái</option>
+                  <option value="active">Đang hoạt động</option>
+                  <option value="inactive">Chưa hoạt động</option>
+                </select>
+              }
+              @case ('representative') {
+                <select
+                  aria-label="Người đại diện"
+                  [ngModel]="filters().representativeId ?? undefined"
+                  (ngModelChange)="changeFilter('representativeId', $event)"
+                >
+                  <option [ngValue]="undefined">Chọn người đại diện</option>
+                  @for (person of representatives(); track person.employeeId) {
+                    <option [ngValue]="person.employeeId">{{ person.fullName }}</option>
+                  }
+                </select>
+              }
+              @case ('address') {
+                <label class="cell-search">
+                  <input
+                    aria-label="Địa chỉ"
+                    placeholder="Nhập địa chỉ"
+                    [ngModel]="filters().address ?? ''"
+                    (ngModelChange)="changeFilter('address', $event)"
+                  />
+                  <img src="internal-fuel-stations/search.svg" alt="" />
+                </label>
+              }
+              @default {
+                <input
+                  type="number"
+                  min="0"
+                  [attr.aria-label]="column.title"
+                  placeholder="Tất cả"
+                  [ngModel]="filters()[column.key] ?? null"
+                  (ngModelChange)="changeFilter(column.key, $event)"
+                />
+              }
+            }
+          </td>
+        }
+      }
+    </tr>
+  </thead>
+  <tbody>
+    @for (item of officialDisplay(); track item.row.id) {
+      @let row = item.row;
+      @if (item.heading) {
+        <tr class="group-row">
+          <th [attr.colspan]="visibleColumns().length" scope="rowgroup">
+            {{ item.heading }}
+          </th>
+        </tr>
+      }
+      <tr class="record-row" (click)="detailRequested.emit(row.id)">
+        <td data-column="name">
+          <button
+            class="station-cell"
+            type="button"
+            (click)="$event.stopPropagation(); detailRequested.emit(row.id)"
+          >
+            <span class="station-photo" [class.placeholder]="!imageUrls().get(row.imageUrl ?? '')">
+              @if (imageUrls().get(row.imageUrl ?? ''); as photo) {
+                <img class="record-photo" [src]="photo" alt="" />
+              } @else {
+                <img src="internal-fuel-stations/station-placeholder.svg" alt="" />
+              }
+            </span>
+            <span
+              ><strong>{{ row.name }}</strong
+              ><small>{{ row.code }}</small></span
+            >
+          </button>
+        </td>
+        @if (visible('status')) {
+          <td>
+            <span class="fuel-status" [attr.data-status]="row.status">{{
+              stationLabels[row.status]
+            }}</span>
+          </td>
+        }
+        @if (visible('representative')) {
+          <td>
+            <span
+              class="person-cell"
+              [title]="row.representativeName + ' · ' + row.representativeCode"
+            >
+              <span class="initials">{{ initials(row.representativeName) }}</span>
+              <span
+                >{{ row.representativeName || '—'
+                }}<small>{{ row.representativeCode }}</small></span
+              >
+            </span>
+          </td>
+        }
+        @if (visible('address')) {
+          <td>
+            <span class="truncate" [title]="row.address">{{ row.address || '—' }}</span>
+          </td>
+        }
+        @for (column of numberColumns; track column.key) {
+          @if (visible(column.key)) {
+            <td
+              [class]="
+                column.key === 'currentFuelLiters'
+                  ? fuelLevel(row)
+                  : column.key === 'minimumPumpThresholdLiters'
+                    ? 'danger'
+                    : column.key === 'poTriggerLiters'
+                      ? 'warning'
+                      : ''
+              "
+            >
+              {{ liters(row[column.key]) }}
+            </td>
+          }
+        }
+      </tr>
+    } @empty {
+      @if (showEmpty()) {
+        <tr>
+          <td class="empty-row" [attr.colspan]="visibleColumns().length">
+            Không có cây dầu phù hợp.
+          </td>
+        </tr>
+      }
+    }
+  </tbody>
+</table>

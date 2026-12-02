@@ -1,0 +1,205 @@
+<div class="fuel-toolbar">
+  <label class="search-control">
+    <img src="internal-fuel-stations/search.svg" alt="" />
+    <input
+      type="search"
+      placeholder="Tìm kiếm..."
+      aria-label="Tìm kiếm"
+      [ngModel]="search()"
+      (ngModelChange)="searchChanged.emit($event)"
+    />
+    <span title="Tìm theo thông tin trong danh sách">
+      <img src="internal-fuel-stations/info.svg" alt="" />
+    </span>
+  </label>
+
+  <div class="toolbar-item">
+    <button
+      hlmBtn
+      type="button"
+      variant="outline"
+      [attr.aria-expanded]="menu() === 'group'"
+      (click)="toggleMenu('group')"
+    >
+      <img src="internal-fuel-stations/group.svg" alt="" /> Nhóm
+    </button>
+    @if (menu() === 'group') {
+      <div class="tool-popover" aria-label="Nhóm trên trang">
+        <p>Nhóm bản ghi trên trang</p>
+        <label
+          ><input
+            type="radio"
+            name="fuel-group"
+            [checked]="!groupField()"
+            (change)="groupChanged.emit('')"
+          />
+          Không nhóm</label
+        >
+        <label
+          ><input
+            type="radio"
+            name="fuel-group"
+            [checked]="groupField() === 'status'"
+            (change)="groupChanged.emit('status')"
+          />
+          Trạng thái</label
+        >
+        <label
+          ><input
+            type="radio"
+            name="fuel-group"
+            [checked]="groupField() === 'representative'"
+            (change)="groupChanged.emit('representative')"
+          />
+          {{ tab() === 'official' ? 'Người đại diện' : 'Người tạo yêu cầu' }}
+        </label>
+      </div>
+    }
+  </div>
+  <div class="toolbar-item">
+    <button
+      hlmBtn
+      type="button"
+      variant="outline"
+      [attr.aria-expanded]="menu() === 'filter'"
+      (click)="toggleMenu('filter')"
+    >
+      <img src="internal-fuel-stations/filter.svg" alt="" /> Bộ lọc
+    </button>
+    @if (menu() === 'filter') {
+      <div class="tool-popover filter-popover" aria-label="Bộ lọc">
+        <p>Bộ lọc danh sách</p>
+        <label
+          >Trạng thái
+          @if (tab() === 'official') {
+            <select
+              [ngModel]="filters().status ?? ''"
+              (ngModelChange)="changeFilter('status', $event)"
+            >
+              <option value="">Tất cả</option>
+              <option value="active">Đang hoạt động</option>
+              <option value="inactive">Chưa hoạt động</option>
+            </select>
+          } @else {
+            <select
+              [ngModel]="filters().status ?? ''"
+              (ngModelChange)="changeFilter('status', $event)"
+            >
+              <option value="">Tất cả</option>
+              <option value="draft">Bản nháp</option>
+              <option value="pendingApproval">Chờ phê duyệt</option>
+              <option value="rejected">Đã từ chối</option>
+              <option value="revoked">Đã thu hồi</option>
+            </select>
+          }
+        </label>
+        @if (tab() === 'official') {
+          <label
+            >Người đại diện
+            <select
+              [ngModel]="filters().representativeId ?? undefined"
+              (ngModelChange)="changeFilter('representativeId', $event)"
+            >
+              <option [ngValue]="undefined">Tất cả</option>
+              @for (person of representatives(); track person.employeeId) {
+                <option [ngValue]="person.employeeId">{{ person.fullName }}</option>
+              }
+            </select>
+          </label>
+          <label
+            >Địa chỉ
+            <input
+              [ngModel]="filters().address ?? ''"
+              (ngModelChange)="changeFilter('address', $event)"
+          /></label>
+          @for (column of numberColumns; track column.key) {
+            <label
+              >{{ column.title }}
+              <input
+                type="number"
+                min="0"
+                [ngModel]="filters()[column.key] ?? null"
+                (ngModelChange)="changeFilter(column.key, $event)"
+              />
+            </label>
+          }
+        } @else {
+          <label
+            >Người tạo
+            <select
+              [ngModel]="filters().createdById ?? undefined"
+              (ngModelChange)="changeFilter('createdById', $event)"
+            >
+              <option [ngValue]="undefined">Tất cả</option>
+              @for (person of creators(); track person[0]) {
+                <option [ngValue]="person[0]">{{ person[1] }}</option>
+              }
+            </select>
+          </label>
+          <label
+            >Từ ngày
+            <input
+              type="date"
+              [ngModel]="filters().createdFrom ?? ''"
+              (ngModelChange)="changeFilter('createdFrom', $event)"
+          /></label>
+          <label
+            >Đến ngày
+            <input
+              type="date"
+              [ngModel]="filters().createdTo ?? ''"
+              (ngModelChange)="changeFilter('createdTo', $event)"
+          /></label>
+        }
+        <div class="popover-actions">
+          <button hlmBtn type="button" variant="outline" (click)="filtersCleared.emit()">
+            Đặt lại
+          </button>
+          <button hlmBtn type="button" (click)="menuChanged.emit(null)">Đóng</button>
+        </div>
+      </div>
+    }
+  </div>
+  <button
+    hlmBtn
+    type="button"
+    variant="outline"
+    [disabled]="exportBusy()"
+    (click)="exportRequested.emit()"
+  >
+    <img src="internal-fuel-stations/export.svg" alt="" />
+    {{ exportBusy() ? 'Đang xuất…' : 'Export' }}
+  </button>
+  <div class="toolbar-item">
+    <button
+      hlmBtn
+      type="button"
+      variant="outline"
+      [attr.aria-expanded]="menu() === 'columns'"
+      (click)="toggleMenu('columns')"
+    >
+      <img src="internal-fuel-stations/settings.svg" alt="" /> Tuỳ chỉnh
+    </button>
+    @if (menu() === 'columns') {
+      <div class="tool-popover" aria-label="Tuỳ chỉnh cột">
+        <p>Cột hiển thị</p>
+        @for (column of columns(); track column.key) {
+          <label>
+            <input
+              type="checkbox"
+              [checked]="visibleColumns().includes(column.key)"
+              [disabled]="column.key === 'name' || column.key === 'actions'"
+              (change)="columnToggled.emit(column.key)"
+            />
+            {{ column.title }}
+          </label>
+        }
+      </div>
+    }
+  </div>
+  @if (canCreate()) {
+    <button hlmBtn class="create-button" type="button" (click)="createRequested.emit()">
+      <img src="internal-fuel-stations/plus.svg" alt="" /> Tạo mới
+    </button>
+  }
+</div>

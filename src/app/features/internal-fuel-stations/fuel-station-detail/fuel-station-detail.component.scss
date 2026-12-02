@@ -1,0 +1,277 @@
+.fuel-detail {
+  border-color: #e4e4e7;
+  background: #f9f9fb;
+
+  &.closing {
+    animation: detail-slide-out 250ms ease-in forwards;
+  }
+}
+
+@keyframes detail-slide-out {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+.fuel-dialog > .detail-header {
+  display: grid;
+  align-items: stretch;
+  justify-content: stretch;
+  gap: 4px;
+  padding: 16px 24px 12px;
+  background: #fff;
+}
+
+.detail-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  h2 {
+    flex: 1;
+    min-width: 0;
+    color: #27272a;
+    font-size: 20px;
+    line-height: 28px;
+    letter-spacing: -0.4px;
+    overflow-wrap: anywhere;
+  }
+}
+
+.detail-tools {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+}
+
+.detail-tool-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 32px;
+  padding: 0 8px;
+  border: 1px solid #e4e4e7;
+  border-radius: 8px;
+}
+
+.detail-tool {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+
+  &[aria-pressed='true'] {
+    background: #f4f4f5;
+  }
+}
+
+.detail-close {
+  border-color: #e4e4e7;
+  border-radius: 8px;
+}
+
+.detail-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  min-height: 25px;
+}
+
+.detail-type {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border: 1px solid #c6e3cd;
+  border-radius: 4px;
+  background: #f2f8f3;
+  color: #00984a;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: -0.2px;
+  text-transform: uppercase;
+}
+
+.detail-divider {
+  width: 1px;
+  height: 15px;
+  background: #d4d4d8;
+}
+
+.detail-code {
+  color: #a1a1aa;
+  font-weight: 500;
+  letter-spacing: -0.28px;
+}
+
+.detail-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #71717a;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: -0.24px;
+
+  &::before {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: currentColor;
+    content: '';
+  }
+  &[data-status='active'],
+  &[data-status='confirmed'] {
+    color: #39995f;
+  }
+  &[data-status='pendingApproval'] {
+    color: #235ec2;
+  }
+  &[data-status='rejected'],
+  &[data-status='revoked'] {
+    color: #d60606;
+  }
+}
+
+.detail-menu {
+  position: relative;
+  display: flex;
+}
+
+.detail-menu-list {
+  position: absolute;
+  z-index: 2;
+  top: calc(100% + 10px);
+  right: -8px;
+  display: grid;
+  min-width: 160px;
+  padding: 4px;
+  border: 1px solid #e4e4e7;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 8px 24px rgb(9 9 11 / 12%);
+
+  button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    border: 0;
+    border-radius: 6px;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+
+    &:hover,
+    &:focus-visible {
+      background: #f4f4f5;
+    }
+  }
+}
+
+.detail-body {
+  display: grid;
+  flex: 1;
+  align-content: start;
+  gap: 16px;
+  overflow: auto;
+  padding: 16px 24px 24px;
+}
+
+.detail-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid #f4c6c6;
+  border-radius: 8px;
+  background: #f8e3e3;
+  color: #d60606;
+  font-weight: 500;
+  letter-spacing: -0.28px;
+  white-space: pre-line;
+
+  &.warning {
+    border-color: #f6dfa4;
+    background: #fff8e6;
+    color: #805d00;
+  }
+
+  p {
+    margin: 0;
+  }
+}
+
+.detail-state {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  margin: 0;
+  padding: 32px 16px;
+  color: #71717a;
+  text-align: center;
+}
+
+.fuel-dialog > .detail-footer {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  padding: 16px 24px;
+  border-color: #e4e4e7;
+  background: #fff;
+}
+
+.detail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.detail-footer [hlmBtn] {
+  height: 40px;
+  gap: 6px;
+  padding: 0 16px 0 12px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.detail-footer .action-revoke {
+  border-color: #d4d4d8;
+  color: #52525b;
+}
+
+.detail-footer .action-reject {
+  border-color: #d60606;
+  background: #fff;
+  color: #d60606;
+}
+
+.detail-footer .action-approve {
+  gap: 4px;
+  background: #2e7449;
+  color: #fff;
+  font-size: 12px;
+  line-height: 1.2;
+}
+
+.detail-confirm label {
+  font-weight: 500;
+}
+
+.danger,
+.detail-error {
+  color: #d60606;
+  white-space: pre-line;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fuel-detail.closing {
+    animation: none;
+  }
+}

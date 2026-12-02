@@ -1,0 +1,14 @@
+# Dependencies
+node_modules/
+/package-lock.json
+
+# Caches and generated output
+/.angular/
+.sass-cache/
+/bazel-out/
+/coverage/
+/dist/
+/out-tsc/
+/tmp/
+/typings/
+__screenshots__/

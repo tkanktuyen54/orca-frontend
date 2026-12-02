@@ -1,0 +1,195 @@
+<table class="fuel-table request-table">
+  <thead>
+    <tr>
+      @if (selection().permitted) {
+        <th scope="col" class="selection-cell">
+          <input
+            type="checkbox"
+            aria-label="Chọn tất cả yêu cầu đủ điều kiện"
+            [checked]="selection().checked"
+            [indeterminate]="selection().indeterminate"
+            [disabled]="selection().disabled"
+            (change)="allSelected.emit($any($event.target).checked)"
+          />
+        </th>
+      }
+      @for (column of requestColumns; track column.key) {
+        @if (visible(column.key)) {
+          <th scope="col" [attr.data-column]="column.key">{{ column.title }}</th>
+        }
+      }
+    </tr>
+    <tr class="column-filters">
+      @if (selection().permitted) {
+        <td></td>
+      }
+      @for (column of requestColumns; track column.key) {
+        @if (visible(column.key)) {
+          <td [attr.data-column]="column.key">
+            @switch (column.key) {
+              @case ('code') {
+                <input
+                  aria-label="Mã yêu cầu"
+                  placeholder="Chọn mã"
+                  [ngModel]="search()"
+                  (ngModelChange)="searchChanged.emit($event)"
+                />
+              }
+              @case ('name') {
+                <input
+                  aria-label="Tên cây dầu yêu cầu"
+                  placeholder="Chọn cây dầu"
+                  [ngModel]="search()"
+                  (ngModelChange)="searchChanged.emit($event)"
+                />
+              }
+              @case ('status') {
+                <select
+                  aria-label="Trạng thái yêu cầu"
+                  [ngModel]="filters().status ?? ''"
+                  (ngModelChange)="changeFilter('status', $event)"
+                >
+                  <option value="">Trạng thái</option>
+                  <option value="draft">Bản nháp</option>
+                  <option value="pendingApproval">Chờ phê duyệt</option>
+                  <option value="rejected">Đã từ chối</option>
+                  <option value="revoked">Đã thu hồi</option>
+                </select>
+              }
+              @case ('creator') {
+                <select
+                  aria-label="Người tạo yêu cầu"
+                  [ngModel]="filters().createdById ?? undefined"
+                  (ngModelChange)="changeFilter('createdById', $event)"
+                >
+                  <option [ngValue]="undefined">Chọn người tạo yêu cầu</option>
+                  @for (person of creators(); track person[0]) {
+                    <option [ngValue]="person[0]">{{ person[1] }}</option>
+                  }
+                </select>
+              }
+              @case ('createdAt') {
+                <button
+                  hlmBtn
+                  type="button"
+                  variant="outline"
+                  (click)="dateFilterRequested.emit()"
+                  aria-label="Lọc thời gian tạo"
+                  class="date-filter"
+                >
+                  {{ filters().createdFrom || 'Bắt đầu' }} →
+                  {{ filters().createdTo || 'Kết thúc' }}
+                  <img src="internal-fuel-stations/calendar.svg" alt="" />
+                </button>
+              }
+            }
+          </td>
+        }
+      }
+    </tr>
+  </thead>
+  <tbody>
+    @for (item of requestDisplay(); track item.row.id) {
+      @let row = item.row;
+      @if (item.heading) {
+        <tr class="group-row">
+          <th
+            [attr.colspan]="visibleColumns().length + (selection().permitted ? 1 : 0)"
+            scope="rowgroup"
+          >
+            {{ item.heading }}
+          </th>
+        </tr>
+      }
+      <tr
+        class="record-row"
+        [class.selected]="selection().ids.has(row.id)"
+        (click)="detailRequested.emit(row.id)"
+      >
+        @if (selection().permitted) {
+          <td
+            class="selection-cell"
+            (click)="$event.stopPropagation()"
+            [title]="eligible(row) ? '' : 'Bản ghi này không có hành động bulk'"
+          >
+            <input
+              type="checkbox"
+              [attr.aria-label]="'Chọn yêu cầu ' + row.code"
+              [checked]="selection().ids.has(row.id)"
+              [disabled]="!eligible(row) || selection().busy"
+              (change)="rowSelected.emit({ row, checked: $any($event.target).checked })"
+            />
+          </td>
+        }
+        @if (visible('code')) {
+          <td>
+            <strong>{{ row.code }}</strong>
+          </td>
+        }
+        <td data-column="name">
+          <button
+            class="station-cell"
+            type="button"
+            (click)="$event.stopPropagation(); detailRequested.emit(row.id)"
+          >
+            <span class="station-photo placeholder"
+              ><img src="internal-fuel-stations/station-placeholder.svg" alt=""
+            /></span>
+            <span>{{ row.name || 'Chưa có tên cây dầu' }}</span>
+          </button>
+        </td>
+        @if (visible('status')) {
+          <td>
+            <span class="fuel-status" [attr.data-status]="row.status">{{
+              requestLabels[row.status]
+            }}</span>
+          </td>
+        }
+        @if (visible('creator')) {
+          <td>
+            <span class="person-cell"
+              ><span class="initials">{{ initials(row.createdByDisplayName) }}</span
+              ><span>{{ row.createdByDisplayName }}</span></span
+            >
+          </td>
+        }
+        @if (visible('createdAt')) {
+          <td>
+            <time [attr.datetime]="row.createdAtUtc">{{ localDate(row.createdAtUtc) }}</time>
+          </td>
+        }
+        <td class="row-actions">
+          @for (action of row.availableActions; track action) {
+            @if (action !== 'submit' || !row.availableActions.includes('update')) {
+              <button
+                hlmBtn
+                type="button"
+                size="icon-xs"
+                variant="secondary"
+                [attr.data-action]="action"
+                [attr.aria-label]="actions[action]"
+                [title]="actions[action]"
+                (click)="$event.stopPropagation(); actionRequested.emit({ id: row.id, action })"
+              >
+                <img [src]="'internal-fuel-stations/' + actionIcons[action] + '.svg'" alt="" />
+              </button>
+            }
+          } @empty {
+            <span aria-label="Không có hành động">—</span>
+          }
+        </td>
+      </tr>
+    } @empty {
+      @if (showEmpty()) {
+        <tr>
+          <td
+            class="empty-row"
+            [attr.colspan]="visibleColumns().length + (selection().permitted ? 1 : 0)"
+          >
+            Không có yêu cầu phù hợp.
+          </td>
+        </tr>
+      }
+    }
+  </tbody>
+</table>

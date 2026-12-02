@@ -1,0 +1,129 @@
+.sensor-controls select {
+  flex: 1;
+}
+.sensor-retry {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--destructive);
+}
+.sensor-callout {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 8px;
+  align-items: start;
+  border-radius: 8px;
+  border: 1px solid;
+  padding: 8px 12px;
+  font-size: 13px;
+}
+
+.sensor-callout strong {
+  display: block;
+  margin-bottom: 4px;
+  font-weight: 600;
+}
+.warning {
+  background: #fef9e6;
+  border-color: var(--po-border);
+  color: #795400;
+}
+.success {
+  background: #eff8f1;
+  border-color: #b9ddc3;
+  color: #137139;
+}
+.failure {
+  background: #fff2f2;
+  border-color: #f2baba;
+  color: var(--destructive);
+}
+.reading {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 3px 10px;
+}
+.reading dt {
+  color: #63636e;
+}
+.reading dd {
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.drop-area {
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  padding: 15px 8px 10px;
+  border: 1px dashed var(--border);
+  border-radius: 8px;
+  background: #f6f7f8;
+}
+.drop-area.dragging {
+  background: #eff8f1;
+  border-color: var(--stage-green);
+}
+.drop-area strong {
+  margin-top: 3px;
+}
+.drop-area > span,
+.attachment-name span {
+  color: var(--muted-foreground);
+  font-size: 12px;
+}
+
+.attachment {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.document-icon {
+  position: relative;
+  flex: none;
+}
+.document-icon span {
+  position: absolute;
+  bottom: 5px;
+  left: 2px;
+  padding: 1px 3px;
+  background: var(--primary);
+  color: white;
+  border-radius: 3px;
+  font-size: 9px;
+}
+.attachment-name {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.attachment-actions {
+  margin-top: 4px;
+}
+.barem-preview {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px;
+}
+.barem-preview table {
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+}
+.barem-preview caption {
+  padding: 3px;
+  color: var(--primary);
+  font-weight: 600;
+}
+.barem-preview :is(th, td) {
+  text-align: right;
+  padding: 4px 10px;
+  border-bottom: 1px solid var(--border);
+}
+.preview-pages {
+  margin-top: 8px;
+  justify-content: center;
+}

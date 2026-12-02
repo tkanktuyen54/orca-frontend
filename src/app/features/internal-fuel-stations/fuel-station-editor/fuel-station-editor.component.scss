@@ -1,0 +1,214 @@
+.fuel-editor {
+  --drawer-width: 650px;
+  --stage-green: #07863e;
+  --stage-green-bg: #c2e4cd;
+  --po-gold: #a96800;
+  --po-border: #ffe15b;
+  --threshold-red: #d60606;
+
+  > header,
+  > footer {
+    flex: none;
+    padding: 14px 24px;
+    background: white;
+  }
+
+  > footer {
+    justify-content: space-between;
+  }
+
+  .editor-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: block;
+    padding: 18px 24px;
+    background: #f8f8fa;
+    overscroll-behavior: contain;
+  }
+
+  fieldset {
+    display: grid;
+    min-inline-size: 0;
+    gap: 16px;
+  }
+
+  button {
+    font-family: inherit;
+  }
+}
+
+.footer-actions,
+.sensor-controls,
+.attachment-actions,
+.preview-pages {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.green-outline {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+.submit-icon {
+  filter: brightness(0) invert(1);
+}
+.loading {
+  flex: 1;
+  place-content: start center;
+}
+
+.editor-banner,
+.field-error {
+  color: var(--destructive);
+  white-space: pre-line;
+}
+
+.editor-banner {
+  padding: 10px 24px;
+  background: #fff2f2;
+}
+.field-error {
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.editor-stage {
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: white;
+}
+
+.stage-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.stage-index {
+  display: grid;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border-radius: 6px;
+  background: var(--stage-green-bg);
+  color: var(--stage-green);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.stage-title h3 {
+  font-size: 16px;
+  font-weight: 600;
+}
+.stage-title p,
+.field-help {
+  color: var(--muted-foreground);
+  font-size: 12px;
+}
+
+.stage-body,
+.basic-details,
+.capacity-values {
+  display: grid;
+  gap: 16px;
+}
+.stage-body {
+  padding: 12px 14px 14px;
+}
+.basic-fields {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  gap: 20px;
+}
+.field {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  min-width: 0;
+}
+.field :is(label, .field-label) {
+  color: #52525b;
+  font-size: 12px;
+  font-weight: 500;
+}
+.required {
+  color: var(--destructive);
+}
+
+.field input:not([type='file']),
+.field select,
+.field textarea,
+.po-result output {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background-color: white;
+  padding: 6px 10px;
+}
+
+.field input,
+.field select {
+  height: 34px;
+}
+.field select {
+  appearance: none;
+  padding-right: 32px;
+  background: white url('/internal-fuel-stations/caret-down.svg') right 10px center no-repeat;
+}
+
+.field textarea {
+  min-height: 120px;
+  resize: vertical;
+}
+.field input::placeholder,
+.field textarea::placeholder,
+.field select.placeholder {
+  color: #71717a;
+}
+.field [aria-invalid='true'] {
+  border-color: var(--destructive) !important;
+}
+.field :is(input, textarea, select):focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 1px;
+}
+
+.photo-frame {
+  position: relative;
+  display: grid;
+  aspect-ratio: 1;
+  place-items: center;
+  overflow: hidden;
+  border: 1px dashed #d4d4d8;
+  border-radius: 8px;
+  background: var(--muted);
+}
+
+.photo-frame.photo-set {
+  border-style: solid;
+}
+.station-photo {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+  object-fit: cover;
+}
+.remove-photo {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  background: #3f3f46;
+}
+.remove-photo img {
+  filter: brightness(0) invert(1);
+}
+.photo-field button[id] {
+  margin-top: 5px;
+}

@@ -1,0 +1,237 @@
+.fuel-table {
+  width: 100%;
+  min-width: 780px;
+  border-collapse: collapse;
+  text-align: start;
+
+  th,
+  td {
+    padding: 6px 16px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+    text-align: start;
+  }
+
+  thead th {
+    height: 40px;
+    background: #f4f4f5;
+    color: #71717a;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  thead th + th {
+    box-shadow: inset 1px 0 #e4e4e7;
+  }
+  tbody td {
+    height: 52px;
+  }
+  [data-column='name'] {
+    min-width: 245px;
+  }
+  [data-column='address'] {
+    min-width: 245px;
+  }
+  [data-column='actions'] {
+    text-align: right;
+  }
+}
+
+.fuel-table :is(td, th)[data-column='name'],
+.fuel-table :is(td, th)[data-column='actions'],
+.fuel-table .row-actions {
+  position: sticky;
+  z-index: 1;
+  background: var(--background);
+}
+
+.fuel-table thead th[data-column='name'],
+.fuel-table thead th[data-column='actions'] {
+  background: #f4f4f5;
+}
+
+.fuel-table [data-column='name'] {
+  left: 0;
+}
+.fuel-table [data-column='actions'],
+.fuel-table .row-actions {
+  right: 0;
+}
+.column-filters td {
+  height: 55px;
+}
+
+.column-filters :is(input, select) {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--background);
+  color: var(--foreground);
+  font-size: 13px;
+}
+
+.column-filters select {
+  appearance: none;
+  padding-inline-end: 32px;
+  background: var(--background) url('/internal-fuel-stations/caret-down.svg') no-repeat right 10px
+    center;
+}
+
+input::placeholder {
+  color: #777783;
+}
+
+button:enabled,
+select {
+  cursor: pointer;
+}
+.cell-search {
+  position: relative;
+  display: block;
+}
+.cell-search img {
+  position: absolute;
+  top: 50%;
+  right: 10px;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.cell-search input {
+  padding-right: 36px !important;
+}
+.record-row {
+  cursor: pointer;
+
+  &:hover td {
+    background: #f9f9fb;
+  }
+  &.selected td {
+    background: #f1f7f3;
+  }
+}
+
+.station-cell,
+.person-cell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-align: start;
+
+  small {
+    display: block;
+    color: var(--muted-foreground);
+    font-size: 12px;
+  }
+}
+
+.station-cell {
+  width: 100%;
+
+  &:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+
+.station-photo {
+  display: grid;
+  flex: 0 0 38px;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 6px;
+
+  &.placeholder {
+    background: #e4e4e7;
+  }
+  .record-photo {
+    width: 38px;
+    height: 38px;
+    object-fit: cover;
+  }
+}
+
+.initials {
+  display: grid;
+  flex: 0 0 32px;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  border-radius: 50%;
+  background: #39995f;
+  color: white;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.fuel-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #71717a;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+
+  &::before {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: currentColor;
+    content: '';
+  }
+  &[data-status='active'],
+  &[data-status='confirmed'] {
+    color: #008043;
+  }
+  &[data-status='pendingApproval'] {
+    color: #235ec2;
+  }
+  &[data-status='rejected'],
+  &[data-status='revoked'] {
+    color: #c81010;
+  }
+}
+
+.truncate {
+  display: block;
+  max-width: 330px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.group-row th {
+  background: #f8f9fa;
+  color: #52525b;
+  font-size: 12px;
+  font-weight: 600;
+}
+.fuel-table .empty-row {
+  height: 110px;
+  color: var(--muted-foreground);
+  text-align: center;
+}
+.danger {
+  color: #c81010;
+}
+.warning {
+  color: #805d00;
+}
+.success {
+  color: #008043;
+}
+
+@media (max-width: 760px) {
+  .fuel-table :is(td, th)[data-column='name'],
+  .fuel-table :is(td, th)[data-column='actions'],
+  .fuel-table .row-actions {
+    position: static;
+  }
+}

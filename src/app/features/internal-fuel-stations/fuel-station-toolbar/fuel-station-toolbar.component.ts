@@ -1,0 +1,51 @@
+import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { HlmButtonImports } from '../../../components/button';
+import { OFFICIAL_COLUMNS, REQUEST_COLUMNS, VOLUME_COLUMNS } from '../fuel-station-list.constant';
+import { FuelGroupField } from '../fuel-station-table.model';
+import { FuelFilters, FuelTab, Representative } from '../fuel-station.model';
+
+export type FuelToolbarMenu = 'filter' | 'group' | 'columns';
+
+@Component({
+  selector: 'app-fuel-station-toolbar',
+  imports: [FormsModule, HlmButtonImports],
+  templateUrl: './fuel-station-toolbar.component.html',
+  styleUrl: './fuel-station-toolbar.component.scss',
+  host: { class: 'block' },
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class FuelStationToolbarComponent {
+  readonly tab = input.required<FuelTab>();
+  readonly search = input.required<string>();
+  readonly filters = input.required<FuelFilters>();
+  readonly menu = input.required<FuelToolbarMenu | null>();
+  readonly groupField = input.required<FuelGroupField>();
+  readonly visibleColumns = input.required<readonly string[]>();
+  readonly representatives = input.required<Representative[]>();
+  readonly creators = input.required<[number, string][]>();
+  readonly exportBusy = input.required<boolean>();
+  readonly canCreate = input.required<boolean>();
+
+  readonly searchChanged = output<string>();
+  readonly filterChanged = output<Partial<FuelFilters>>();
+  readonly filtersCleared = output<void>();
+  readonly menuChanged = output<FuelToolbarMenu | null>();
+  readonly groupChanged = output<FuelGroupField>();
+  readonly columnToggled = output<string>();
+  readonly exportRequested = output<void>();
+  readonly createRequested = output<void>();
+
+  protected readonly columns = computed(() =>
+    this.tab() === 'official' ? OFFICIAL_COLUMNS : REQUEST_COLUMNS,
+  );
+  protected readonly numberColumns = VOLUME_COLUMNS;
+
+  protected changeFilter<K extends keyof FuelFilters>(key: K, value: FuelFilters[K]): void {
+    this.filterChanged.emit({ [key]: value });
+  }
+
+  protected toggleMenu(menu: FuelToolbarMenu): void {
+    this.menuChanged.emit(this.menu() === menu ? null : menu);
+  }
+}

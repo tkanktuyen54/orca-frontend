@@ -1,0 +1,122 @@
+.fuel-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #f4f4f5;
+  color: #52525b;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+
+  &::before {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+    content: '';
+  }
+  &[data-status='active'],
+  &[data-status='confirmed'] {
+    background: #e6f4ec;
+    color: #008043;
+  }
+  &[data-status='pendingApproval'] {
+    background: #e9f0fb;
+    color: #235ec2;
+  }
+  &[data-status='rejected'],
+  &[data-status='revoked'] {
+    background: #fdecec;
+    color: #c81010;
+  }
+}
+
+.detail-state {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  margin: 0;
+  padding: 32px 16px;
+  color: #71717a;
+  text-align: center;
+}
+
+.detail-note {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #f4f4f5;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.danger {
+  color: #c81010;
+}
+
+.history-list {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    position: relative;
+    display: grid;
+    grid-template-columns: 16px minmax(0, 1fr);
+    gap: 12px;
+    padding-bottom: 20px;
+
+    &:not(:last-child)::after {
+      position: absolute;
+      top: 14px;
+      bottom: 0;
+      left: 7px;
+      width: 2px;
+      background: #e4e4e7;
+      content: '';
+    }
+  }
+
+  p {
+    margin: 0;
+  }
+}
+
+.history-dot {
+  z-index: 1;
+  width: 12px;
+  height: 12px;
+  margin: 4px 2px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: #a1a1aa;
+  box-shadow: 0 0 0 1px #d4d4d8;
+
+  &[data-status='confirmed'] {
+    background: #008043;
+  }
+  &[data-status='pendingApproval'] {
+    background: #235ec2;
+  }
+  &[data-status='rejected'],
+  &[data-status='revoked'] {
+    background: #c81010;
+  }
+}
+
+.history-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.history-meta {
+  margin: 2px 0 8px !important;
+  color: #71717a;
+  font-size: 12px;
+}

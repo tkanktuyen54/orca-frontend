@@ -1,0 +1,130 @@
+.fuel-list {
+  margin: 16px;
+  border: 1px solid #f0f0f2;
+  border-radius: 12px;
+  background: var(--background);
+}
+
+.fuel-table-scroll {
+  overflow-x: auto;
+}
+
+.pagination select {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--background);
+  color: var(--foreground);
+  font-size: 13px;
+}
+
+.pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 24px 16px 16px;
+  color: #52525b;
+  font-size: 12px;
+
+  label,
+  nav {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  select {
+    appearance: none;
+    width: auto;
+    height: 28px;
+    padding-inline-end: 32px;
+    background: var(--background) url('/internal-fuel-stations/caret-down.svg') no-repeat right 10px
+      center;
+  }
+  button {
+    font-size: 12px;
+  }
+}
+
+.fuel-message {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 16px;
+  color: var(--muted-foreground);
+}
+
+.bulk-toolbar,
+.fuel-toast {
+  position: fixed;
+  z-index: 4;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--background);
+  box-shadow: 0 6px 20px rgb(39 39 42 / 15%);
+}
+
+.bulk-toolbar {
+  bottom: 24px;
+  left: 50%;
+  width: max-content;
+  max-width: calc(100% - 24px);
+  transform: translateX(-50%);
+}
+
+.fuel-toast {
+  right: 16px;
+  bottom: 16px;
+  max-width: min(440px, calc(100% - 32px));
+  white-space: pre-line;
+}
+.confirm-dialog .danger {
+  white-space: pre-line;
+}
+
+.danger {
+  color: #c81010;
+}
+@media (max-width: 760px) {
+  .fuel-app,
+  .fuel-app.sidebar-collapsed {
+    --sidebar-width: 54px;
+  }
+  .fuel-brand {
+    justify-content: center;
+    padding: 0;
+  }
+  .fuel-brand a,
+  .nav-item span,
+  .nav-module > span:last-child {
+    display: none;
+  }
+  .fuel-navigation {
+    padding-inline: 5px;
+  }
+  .nav-item,
+  .nav-module {
+    justify-content: center;
+    padding-inline: 0;
+  }
+  .fuel-topbar h1 {
+    padding-inline-start: 10px;
+  }
+  .fuel-list {
+    margin: 10px;
+  }
+  .topbar-end {
+    padding-inline: 8px;
+  }
+}

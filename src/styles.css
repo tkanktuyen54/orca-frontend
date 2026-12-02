@@ -5,6 +5,7 @@
 @import '@spartan-ng/brain/hlm-tailwind-preset.css';
 @import '@fontsource-variable/geist';
 @import '@fontsource-variable/geist-mono';
+@import '@fontsource-variable/inter';
 
 @custom-variant dark {
   @media (prefers-color-scheme: dark) {

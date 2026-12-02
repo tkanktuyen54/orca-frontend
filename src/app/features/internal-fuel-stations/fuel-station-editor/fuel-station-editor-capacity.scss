@@ -1,0 +1,228 @@
+.capacity-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(86px, 1fr);
+  gap: 16px;
+}
+.with-unit {
+  position: relative;
+}
+.with-unit input {
+  padding-right: 32px !important;
+}
+.with-unit input[type='number'] {
+  appearance: textfield;
+}
+.with-unit input::-webkit-inner-spin-button,
+.with-unit input::-webkit-outer-spin-button {
+  appearance: none;
+}
+.unit {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #71717a;
+  pointer-events: none;
+}
+.metric-label {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  text-transform: uppercase;
+  font-size: 12px;
+  font-weight: 600;
+}
+.metric-label::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  flex: none;
+  background: currentColor;
+  border-radius: 2px;
+}
+.current-volume .metric-label,
+.reading-source {
+  color: #288748;
+}
+.current-volume input {
+  border-color: #5dba80 !important;
+  background: #f8faf8 !important;
+  color: #137139;
+}
+.current-volume input[aria-invalid='true'] {
+  border-color: var(--destructive) !important;
+}
+.reading-source {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+}
+.pump-threshold .metric-label {
+  color: var(--threshold-red);
+}
+.pump-threshold input {
+  border-color: #f57575 !important;
+}
+.threshold-modes {
+  display: flex;
+  width: fit-content;
+  background: var(--muted);
+  border-radius: 6px;
+  padding: 2px;
+}
+.threshold-modes button {
+  color: #676771;
+}
+.threshold-modes button[aria-pressed='true'] {
+  background: #fbe3e3;
+  color: var(--threshold-red);
+}
+
+.tank-preview {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 4px;
+}
+.tank-preview > span {
+  color: var(--muted-foreground);
+  font-size: 10px;
+}
+.tank-cap {
+  width: 62px;
+  height: 6px;
+  border-radius: 6px 6px 0 0;
+  background: #a1a1aa;
+}
+.tank {
+  position: relative;
+  width: 87px;
+  height: 184px;
+  overflow: hidden;
+  border-radius: 9px;
+  background: #e4e4e7;
+}
+.tank-fill,
+.tank-po,
+.tank-minimum {
+  position: absolute;
+  right: 0;
+  left: 0;
+  bottom: 0;
+}
+.tank-fill {
+  background: #38925c;
+}
+.tank-po,
+.tank-minimum {
+  height: 3px;
+}
+.tank-po {
+  background: #e29c12;
+}
+.tank-minimum {
+  background: #d94a46;
+}
+.tank-preview dl {
+  display: grid;
+  gap: 2px;
+  min-width: 87px;
+  font-size: 10px;
+  font-weight: 600;
+}
+.tank-preview dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 3px;
+  padding: 0 4px;
+  border-radius: 3px;
+}
+.tank-current-label {
+  color: #21844a;
+  background: #edf7ee;
+}
+.tank-po-label {
+  color: #9a6502;
+  background: #fff9db;
+}
+.tank-minimum-label {
+  color: #b62828;
+  background: #fbe3e3;
+}
+
+.po-config {
+  display: grid;
+  gap: 8px;
+  padding: 11px;
+  border: 1px solid var(--po-border);
+  border-radius: 12px;
+  background: #fff9df;
+}
+.po-config .metric-label,
+.operator {
+  color: var(--po-gold);
+}
+.po-formula {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: start;
+  gap: 5px;
+}
+.po-formula label {
+  min-height: 30px;
+  display: flex;
+  align-items: end;
+}
+.po-formula input {
+  padding-right: 49px !important;
+}
+.po-formula > .operator {
+  margin-top: 39px;
+}
+.po-result {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.po-result output {
+  border-color: #e7ad47;
+}
+.operator {
+  font-weight: 700;
+}
+
+@media (max-width: 480px) {
+  .fuel-editor > :is(header, footer),
+  .fuel-editor .editor-body {
+    padding-inline: 12px;
+  }
+  .fuel-editor h2 {
+    font-size: 17px;
+  }
+  .basic-fields {
+    grid-template-columns: minmax(0, 95px) minmax(0, 1fr);
+    gap: 10px;
+  }
+  .stage-body {
+    padding-inline: 10px;
+  }
+  .sensor-controls {
+    gap: 5px;
+  }
+  .capacity-fields {
+    gap: 8px;
+  }
+  .po-formula {
+    grid-template-columns: 1fr;
+  }
+  .po-formula label {
+    min-height: auto;
+  }
+  .po-formula > .operator {
+    margin: 0;
+  }
+  .footer-actions {
+    gap: 6px;
+  }
+}

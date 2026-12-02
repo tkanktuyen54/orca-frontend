@@ -1,0 +1,327 @@
+<div class="fuel-app" [class.sidebar-collapsed]="collapsed()">
+  <header class="fuel-topbar">
+    <div class="fuel-brand">
+      <a routerLink="/" aria-label="Trang chủ"
+        ><img src="internal-fuel-stations/logo.png" alt="Delta"
+      /></a>
+      <button
+        hlmBtn
+        variant="ghost"
+        size="icon-sm"
+        type="button"
+        aria-label="Thu gọn hoặc mở danh mục"
+        aria-controls="fuel-navigation"
+        [attr.aria-expanded]="!collapsed()"
+        (click)="collapsed.set(!collapsed())"
+      >
+        <img src="internal-fuel-stations/sidebar-toggle.svg" alt="" />
+      </button>
+    </div>
+    <h1>Cây dầu nội bộ</h1>
+    <div class="topbar-end">
+      <span class="topbar-icon" title="Thông báo"
+        ><img src="internal-fuel-stations/bell.svg" alt=""
+      /></span>
+      <span class="topbar-icon profile" [title]="lookups()?.actor?.name ?? 'Tài khoản'">
+        <img src="internal-fuel-stations/user.svg" alt="" />
+      </span>
+    </div>
+  </header>
+
+  <nav id="fuel-navigation" class="fuel-navigation" aria-label="Danh mục">
+    <a
+      class="nav-item current"
+      routerLink="/internal-fuel-station"
+      queryParamsHandling="preserve"
+      aria-current="page"
+      title="Cây dầu nội bộ"
+    >
+      <img src="internal-fuel-stations/pump.svg" alt="" /><span>Cây dầu nội bộ</span>
+    </a>
+    @for (item of navigation; track item.label) {
+      <span class="nav-item" [title]="item.label">
+        <img [src]="'internal-fuel-stations/' + item.icon + '.svg'" alt="" /><span>{{
+          item.label
+        }}</span>
+      </span>
+    }
+    <div class="nav-module">
+      <span class="module-icon"><img src="internal-fuel-stations/toolbox.svg" alt="" /></span>
+      <span>DANH MỤC</span>
+    </div>
+  </nav>
+
+  <main class="fuel-content">
+    <nav class="fuel-tabs" aria-label="Danh sách cây dầu">
+      <button
+        type="button"
+        [attr.aria-pressed]="tab() === 'official'"
+        (click)="changeTab('official')"
+      >
+        Chính thức
+      </button>
+      @if (canSeeRequests()) {
+        <button
+          type="button"
+          [attr.aria-pressed]="tab() === 'requests'"
+          (click)="changeTab('requests')"
+        >
+          Chờ duyệt
+          @if (pending(); as count) {
+            <span class="tab-count" [attr.aria-label]="count + ' yêu cầu chờ phê duyệt'">{{
+              count
+            }}</span>
+          }
+        </button>
+      }
+    </nav>
+
+    @if (lookupError()) {
+      <section class="fuel-message" role="alert">
+        <p>{{ lookupError() }}</p>
+        <button hlmBtn type="button" variant="outline" (click)="loadLookups()">Thử lại</button>
+      </section>
+    } @else if (!lookups()) {
+      <p class="fuel-message" role="status">Đang tải quyền truy cập…</p>
+    } @else if (!lookups()?.permissions?.view) {
+      <p class="fuel-message" role="alert">Bạn không có quyền xem danh sách cây dầu nội bộ.</p>
+    } @else {
+      <section class="fuel-list" aria-label="Danh sách cây dầu nội bộ">
+        <app-fuel-station-toolbar
+          [tab]="tab()"
+          [search]="search()"
+          [filters]="filters()"
+          [menu]="menu()"
+          [groupField]="groupField()"
+          [visibleColumns]="visibleColumns()[tab()]"
+          [representatives]="lookups()?.representatives ?? []"
+          [creators]="creatorOptions()"
+          [exportBusy]="exportBusy()"
+          [canCreate]="tab() === 'requests' && !!lookups()?.permissions?.create"
+          (searchChanged)="changeSearch($event)"
+          (filterChanged)="updateFilters($event)"
+          (filtersCleared)="clearFilters()"
+          (menuChanged)="menu.set($event)"
+          (groupChanged)="groupField.set($event)"
+          (columnToggled)="toggleColumn($event)"
+          (exportRequested)="export()"
+          (createRequested)="panel.set({ kind: 'create' })"
+        />
+
+        <div class="fuel-table-scroll" [attr.aria-busy]="loading()">
+          @if (tab() === 'official') {
+            <app-fuel-station-table-official
+              [rows]="rows()"
+              [visibleColumns]="visibleColumns().official"
+              [search]="search()"
+              [filters]="filters()"
+              [representatives]="lookups()?.representatives ?? []"
+              [groupField]="groupField()"
+              [showEmpty]="!loading() && !loadError()"
+              (searchChanged)="changeSearch($event)"
+              (filterChanged)="updateFilters($event)"
+              (detailRequested)="openDetail($event)"
+            />
+          } @else {
+            <app-fuel-station-table-request
+              [rows]="requests()"
+              [visibleColumns]="visibleColumns().requests"
+              [search]="search()"
+              [filters]="filters()"
+              [creators]="creatorOptions()"
+              [groupField]="groupField()"
+              [showEmpty]="!loading() && !loadError()"
+              [selection]="requestSelection()"
+              (searchChanged)="changeSearch($event)"
+              (filterChanged)="updateFilters($event)"
+              (dateFilterRequested)="toggleMenu('filter')"
+              (detailRequested)="openDetail($event)"
+              (actionRequested)="openRequestAction($event.id, $event.action)"
+              (allSelected)="selectAll($event)"
+              (rowSelected)="changeSelected($event.row, $event.checked)"
+            />
+          }
+        </div>
+        @if (loading()) {
+          <p class="fuel-message" role="status">Đang tải danh sách…</p>
+        }
+        @if (loadError()) {
+          <div class="fuel-message" role="alert">
+            <p>{{ loadError() }}</p>
+            <button hlmBtn type="button" variant="outline" (click)="retryList()">Thử lại</button>
+          </div>
+        }
+        <footer class="pagination">
+          <label
+            >Hiển thị
+            <select
+              aria-label="Số bản ghi trên một trang"
+              [ngModel]="pageSize()"
+              (ngModelChange)="setPageSize($event)"
+            >
+              <option [ngValue]="10">10</option>
+              <option [ngValue]="20">20</option>
+              <option [ngValue]="50">50</option>
+              <option [ngValue]="100">100</option>
+            </select>
+            bản ghi trên 1 trang
+          </label>
+          <nav aria-label="Phân trang">
+            <button
+              hlmBtn
+              type="button"
+              variant="outline"
+              size="icon"
+              aria-label="Trang trước"
+              [disabled]="page() <= 1"
+              (click)="page.set(page() - 1)"
+            >
+              <img src="internal-fuel-stations/caret-left.svg" alt="" />
+            </button>
+            @for (item of pages(); track item; let index = $index) {
+              @if (index > 0 && item - pages()[index - 1] > 1) {
+                <span aria-hidden="true">…</span>
+              }
+              <button
+                hlmBtn
+                type="button"
+                size="icon"
+                [variant]="item === page() ? 'default' : 'outline'"
+                [attr.aria-current]="item === page() ? 'page' : null"
+                [attr.aria-label]="'Trang ' + item"
+                (click)="page.set(item)"
+              >
+                {{ item }}
+              </button>
+            }
+            <button
+              hlmBtn
+              type="button"
+              variant="outline"
+              size="icon"
+              aria-label="Trang sau"
+              [disabled]="page() >= pageCount()"
+              (click)="page.set(page() + 1)"
+            >
+              <img src="internal-fuel-stations/caret-right.svg" alt="" />
+            </button>
+          </nav>
+        </footer>
+      </section>
+    }
+  </main>
+
+  @if (selectedCount() > 0) {
+    <div class="bulk-toolbar" role="group" aria-label="Hành động hàng loạt">
+      <strong>Đã chọn {{ selectedCount() }} yêu cầu</strong>
+      <button hlmBtn type="button" variant="outline" (click)="confirm('reject')">
+        Từ chối hàng loạt
+      </button>
+      <button hlmBtn type="button" (click)="confirm('approve')">Phê duyệt hàng loạt</button>
+      <button
+        hlmBtn
+        type="button"
+        variant="ghost"
+        size="icon"
+        aria-label="Bỏ chọn"
+        (click)="resetSelection()"
+      >
+        <img src="internal-fuel-stations/close.svg" alt="" />
+      </button>
+    </div>
+  }
+  @if (panel(); as selectedPanel) {
+    <app-fuel-station-panel
+      [panel]="selectedPanel"
+      [representatives]="lookups()?.representatives ?? []"
+      (closed)="panel.set(null)"
+      (changed)="onPanelChange($event)"
+      (edit)="panel.set($event)"
+    />
+  }
+  @if (confirmation(); as confirm) {
+    <dialog
+      appFuelDialog
+      class="fuel-dialog confirm-dialog"
+      aria-labelledby="fuel-confirm-title"
+      (dismissed)="!actionBusy() && confirmation.set(null)"
+    >
+      <header>
+        <h2 id="fuel-confirm-title">
+          {{ actions[confirm.action] }} {{ confirm.count }} yêu cầu đã chọn
+        </h2>
+      </header>
+      <div class="fuel-dialog-body">
+        @if (confirm.action === 'approve') {
+          <p>Phê duyệt sẽ tạo bản ghi cây dầu chính thức cho từng yêu cầu đủ điều kiện.</p>
+        } @else {
+          <label for="fuel-reason">Lý do từ chối</label>
+          <textarea
+            id="fuel-reason"
+            rows="3"
+            required
+            [ngModel]="reason()"
+            (ngModelChange)="reason.set($event)"
+          ></textarea>
+        }
+        @if (actionError()) {
+          <p class="danger" role="alert">{{ actionError() }}</p>
+        }
+      </div>
+      <footer>
+        <button
+          hlmBtn
+          type="button"
+          variant="outline"
+          [disabled]="actionBusy()"
+          (click)="confirmation.set(null)"
+        >
+          Huỷ
+        </button>
+        <button
+          hlmBtn
+          type="button"
+          [variant]="confirm.action === 'reject' ? 'destructive' : 'default'"
+          [disabled]="actionBusy()"
+          (click)="applyAction()"
+        >
+          {{ actionBusy() ? 'Đang xử lý…' : actions[confirm.action] }}
+        </button>
+      </footer>
+    </dialog>
+  }
+  @if (result(); as bulkResult) {
+    <dialog
+      appFuelDialog
+      class="fuel-dialog confirm-dialog"
+      aria-labelledby="fuel-result-title"
+      (dismissed)="result.set(null)"
+    >
+      <header><h2 id="fuel-result-title">Kết quả xử lý hàng loạt</h2></header>
+      <div class="fuel-dialog-body">
+        <p>
+          Thành công: {{ bulkResult.succeededCount }} / {{ bulkResult.totalCount }} · Bỏ qua:
+          {{ bulkResult.skippedCount }}
+        </p>
+        <ul>
+          @for (item of bulkResult.skipped; track item.id) {
+            <li>{{ item.code || item.id }} — {{ errorText(item.errorCode) }}</li>
+          }
+        </ul>
+        @if (bulkResult.skippedCount > bulkResult.skipped.length) {
+          <p>Danh sách chỉ hiển thị các bản ghi bị bỏ qua do máy chủ trả về.</p>
+        }
+      </div>
+      <footer><button hlmBtn type="button" (click)="result.set(null)">Đóng</button></footer>
+    </dialog>
+  }
+  @if (notice()) {
+    <p
+      class="fuel-toast"
+      [class.danger]="noticeError()"
+      [attr.role]="noticeError() ? 'alert' : 'status'"
+    >
+      {{ notice() }}
+    </p>
+  }
+</div>

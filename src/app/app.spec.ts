@@ -2,11 +2,12 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { VERSION } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { App } from './app';
+import { WorkspaceComponent } from './workspace.component';
 
-describe('App', () => {
-  let fixture: ComponentFixture<App>;
+describe('WorkspaceComponent', () => {
+  let fixture: ComponentFixture<WorkspaceComponent>;
   let http: HttpTestingController;
   let page: HTMLElement;
 
@@ -19,12 +20,12 @@ describe('App', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [App],
-      providers: [provideHttpClient(), provideHttpClientTesting()],
+      imports: [WorkspaceComponent],
+      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
     }).compileComponents();
 
     http = TestBed.inject(HttpTestingController);
-    fixture = TestBed.createComponent(App);
+    fixture = TestBed.createComponent(WorkspaceComponent);
     page = fixture.nativeElement as HTMLElement;
   });
 

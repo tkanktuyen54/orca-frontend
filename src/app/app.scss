@@ -121,6 +121,14 @@ a:focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: 4px;
 }
+.feature-link {
+  color: var(--primary);
+  font-weight: 600;
+  text-underline-offset: 4px;
+}
+.feature-link:hover {
+  text-decoration: underline;
+}
 .next-step {
   display: flex;
   align-items: baseline;

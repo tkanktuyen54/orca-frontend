@@ -18,6 +18,11 @@ The development server loads `proxy.conf.json` via `angular.json` and forwards
 `/api` requests to http://localhost:8080. The proxy is for local development;
 production hosting needs its own routing for `/api`.
 
+## Formatting
+
+Run `npm run format` to apply Prettier to the frontend source, configuration, and
+README. Run `npm run format:check` to check formatting without writing files.
+
 ## Structure and UI
 
 Orca borrows the Transport ERP frontend's convention of grouping business features
@@ -55,6 +60,24 @@ A successful response displays `status`, `service`, `javaVersion`, and `timestam
 The values above are examples; the page displays the actual API response.
 Network errors, HTTP errors, and requests that exceed five seconds show a waiting
 message and let you retry. A running backend is optional for frontend development.
+
+## Cây dầu nội bộ
+
+Open `/internal-fuel-station` in the frontend. The list uses the local fuel
+management API through the same development proxy as the health check. Add
+`?actor=creator`, `?actor=approver` or `?actor=viewer` to exercise the local
+permission fixtures. The default actor can create and approve.
+
+The list reads permission and action availability from the backend. It exports
+the current filters to Excel and sends bulk selections for server validation.
+Grouping applies to the current page.
+
+Under `src/app/features/internal-fuel-stations`, the page coordinates the tabs,
+queries, and bulk actions. The official and request tables each have their own
+component and template, following Transport ERP FE. Both use the same toolbar.
+Create/edit and detail each have a drawer folder, with history alongside detail.
+The page provides `FuelStationApi` to its children, and a successful drawer
+action refreshes the list and pending count.
 
 ## Verification
 

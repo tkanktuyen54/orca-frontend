@@ -38,6 +38,11 @@
                 "glob": "LICENSE",
                 "input": "node_modules/@fontsource-variable/geist-mono",
                 "output": "licenses/geist-mono"
+              },
+              {
+                "glob": "LICENSE",
+                "input": "node_modules/@fontsource-variable/inter",
+                "output": "licenses/inter"
               }
             ],
             "styles": ["src/styles.css"]
