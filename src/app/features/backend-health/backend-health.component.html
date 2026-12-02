@@ -1,0 +1,76 @@
+<section hlmCard class="h-full [--card-spacing:--spacing(6)]" aria-labelledby="backend-title">
+  <header hlmCardHeader>
+    <h2 hlmCardTitle id="backend-title" class="text-2xl font-semibold tracking-tight">
+      Meet your backend.
+    </h2>
+    <p hlmCardDescription>A quick pulse check on your local service.</p>
+  </header>
+
+  <div hlmCardContent class="flex-1">
+    <div
+      class="health-panel"
+      aria-live="polite"
+      aria-atomic="true"
+      [attr.aria-busy]="connection() === 'checking'"
+    >
+      <p class="connection-status" [class.online]="connection() === 'online'">
+        <span class="dot" [class.pulsing]="connection() === 'checking'" aria-hidden="true"></span>
+        @switch (connection()) {
+          @case ('online') {
+            Backend online
+          }
+          @case ('checking') {
+            Checking connection…
+          }
+          @default {
+            Waiting for backend
+          }
+        }
+      </p>
+      @if (health(); as response) {
+        <dl class="health-details">
+          <div>
+            <dt>Status</dt>
+            <dd>{{ response.status }}</dd>
+          </div>
+          <div>
+            <dt>Service</dt>
+            <dd>{{ response.service }}</dd>
+          </div>
+          <div>
+            <dt>Java version</dt>
+            <dd>{{ response.javaVersion }}</dd>
+          </div>
+          <div>
+            <dt>Timestamp</dt>
+            <dd>
+              <time [attr.datetime]="response.timestamp">{{ response.timestamp }}</time>
+            </dd>
+          </div>
+        </dl>
+      } @else {
+        <p class="health-message">
+          @if (connection() === 'checking') {
+            Reaching out to your service. This takes up to five seconds.
+          } @else {
+            Your service is not reachable yet. Start the backend on port 8080, then check again.
+          }
+        </p>
+      }
+    </div>
+  </div>
+
+  <footer hlmCardFooter class="health-actions border-border">
+    <code>GET /api/health</code>
+    <button
+      hlmBtn
+      type="button"
+      size="lg"
+      class="cursor-pointer"
+      (click)="checkHealth()"
+      [disabled]="connection() === 'checking'"
+    >
+      {{ connection() === 'checking' ? 'Checking…' : 'Check again' }}
+    </button>
+  </footer>
+</section>

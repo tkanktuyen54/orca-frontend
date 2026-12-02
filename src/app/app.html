@@ -11,106 +11,45 @@
   <main>
     <section class="intro" aria-labelledby="page-title">
       <p class="eyebrow">YOUR DEVELOPMENT WORKSPACE</p>
-      <h1 id="page-title">
-        A fresh start for <span>{{ projectName }}.</span>
-      </h1>
+      <h1 id="page-title">A fresh start for <span class="text-primary">{{ projectName }}.</span></h1>
       <p class="intro-copy">The foundation is in place. Bring your next idea to life.</p>
     </section>
 
     <div class="cards">
-      <section class="card foundation" aria-labelledby="foundation-title">
-        <div class="card-heading">
-          <span class="icon" aria-hidden="true">&lt;/&gt;</span>
-          <span class="tag">READY TO BUILD</span>
-        </div>
-        <h2 id="foundation-title">A solid foundation.</h2>
-        <p class="card-copy">Modern Angular, with the essentials connected.</p>
-        <dl class="stack-list">
-          <div>
-            <dt>Angular</dt>
-            <dd class="version">v{{ angularVersion }}</dd>
-          </div>
-          <div>
-            <dt>Routing</dt>
-            <dd>Configured <span class="check" aria-hidden="true">✓</span></dd>
-          </div>
-          <div>
-            <dt>Styles</dt>
-            <dd>SCSS <span class="check" aria-hidden="true">✓</span></dd>
-          </div>
-          <div>
-            <dt>HttpClient</dt>
-            <dd>Provided <span class="check" aria-hidden="true">✓</span></dd>
-          </div>
-        </dl>
-      </section>
-
-      <section class="card backend" aria-labelledby="backend-title">
-        <div class="card-heading">
-          <span class="icon" aria-hidden="true">↔</span>
-          <span class="tag">API CONNECTION</span>
-        </div>
-        <h2 id="backend-title">Meet your backend.</h2>
-        <p class="card-copy">A quick pulse check on your local service.</p>
-
-        <div
-          class="health-panel"
-          aria-live="polite"
-          aria-atomic="true"
-          [attr.aria-busy]="connection() === 'checking'"
-        >
-          <p class="connection-status" [class.online]="connection() === 'online'">
-            <span class="dot" [class.pulsing]="connection() === 'checking'"></span>
-            @switch (connection()) {
-              @case ('online') {
-                Backend online
-              }
-              @case ('checking') {
-                Checking connection…
-              }
-              @default {
-                Waiting for backend
-              }
-            }
-          </p>
-          @if (health(); as response) {
-            <dl class="health-details">
-              <div>
-                <dt>Status</dt>
-                <dd>{{ response.status }}</dd>
-              </div>
-              <div>
-                <dt>Service</dt>
-                <dd>{{ response.service }}</dd>
-              </div>
-              <div>
-                <dt>Java version</dt>
-                <dd>{{ response.javaVersion }}</dd>
-              </div>
-              <div>
-                <dt>Timestamp</dt>
-                <dd>
-                  <time [attr.datetime]="response.timestamp">{{ response.timestamp }}</time>
-                </dd>
-              </div>
-            </dl>
-          } @else {
-            <p class="health-message">
-              @if (connection() === 'checking') {
-                Reaching out to your service. This takes up to five seconds.
-              } @else {
-                Your service is not reachable yet. Start the backend on port 8080, then check again.
-              }
-            </p>
-          }
-        </div>
-        <div class="health-actions">
-          <code>GET /api/health</code>
-          <button type="button" (click)="checkHealth()" [disabled]="connection() === 'checking'">
-            {{ connection() === 'checking' ? 'Checking…' : 'Check again' }}
-          </button>
+      <section
+        hlmCard
+        class="min-w-0 [--card-spacing:--spacing(6)]"
+        aria-labelledby="foundation-title"
+      >
+        <header hlmCardHeader>
+          <h2 hlmCardTitle id="foundation-title" class="text-2xl font-semibold tracking-tight">
+            A solid foundation.
+          </h2>
+          <p hlmCardDescription>Modern Angular, with the essentials connected.</p>
+        </header>
+        <div hlmCardContent>
+          <dl class="stack-list">
+            <div>
+              <dt>Angular</dt>
+              <dd class="version">v{{ angularVersion }}</dd>
+            </div>
+            <div>
+              <dt>Routing</dt>
+              <dd>Configured <span class="check" aria-hidden="true">✓</span></dd>
+            </div>
+            <div>
+              <dt>Styles</dt>
+              <dd>SCSS + Tailwind <span class="check" aria-hidden="true">✓</span></dd>
+            </div>
+            <div>
+              <dt>HttpClient</dt>
+              <dd>Provided <span class="check" aria-hidden="true">✓</span></dd>
+            </div>
+          </dl>
         </div>
       </section>
+
+      <app-backend-health />
     </div>
 
     <aside class="next-step" aria-label="Next step">

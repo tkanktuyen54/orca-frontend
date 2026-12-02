@@ -39,6 +39,7 @@ describe('App', () => {
     fixture.detectChanges();
 
     expect(page.querySelector('h1')?.textContent).toContain('frontend');
+    expect(page.querySelectorAll('[data-slot="card"]')).toHaveLength(2);
     expect(page.textContent).toContain(VERSION.full);
     expect(page.textContent).toContain('Workspace ready');
   });
@@ -46,6 +47,7 @@ describe('App', () => {
   it('checks on init, prevents duplicate checks, and displays all health fields', () => {
     fixture.detectChanges();
     const button = page.querySelector('button')!;
+    expect(button.getAttribute('data-slot')).toBe('button');
     expect(button.disabled).toBe(true);
     expect(page.textContent).toContain('Checking connection');
     button.click();

@@ -28,9 +28,19 @@
               {
                 "glob": "**/*",
                 "input": "public"
+              },
+              {
+                "glob": "LICENSE",
+                "input": "node_modules/@fontsource-variable/geist",
+                "output": "licenses/geist"
+              },
+              {
+                "glob": "LICENSE",
+                "input": "node_modules/@fontsource-variable/geist-mono",
+                "output": "licenses/geist-mono"
               }
             ],
-            "styles": ["src/styles.scss"]
+            "styles": ["src/styles.css"]
           },
           "configurations": {
             "production": {
@@ -59,6 +69,7 @@
         "serve": {
           "builder": "@angular/build:dev-server",
           "options": {
+            "port": 4202,
             "proxyConfig": "proxy.conf.json"
           },
           "configurations": {

@@ -1,0 +1,82 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.health-panel {
+  min-height: 120px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px;
+  background: var(--accent);
+}
+
+.connection-status {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-weight: 600;
+}
+
+.online .dot {
+  background: var(--status-online);
+}
+
+.dot {
+  flex: 0 0 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--muted-foreground);
+}
+
+.pulsing {
+  animation: pulse 1s ease-in-out infinite alternate;
+}
+
+.health-message,
+.health-details dt,
+.health-actions code {
+  color: var(--muted-foreground);
+}
+
+.health-message {
+  margin-top: 12px;
+  line-height: 1.7;
+}
+
+.health-details {
+  margin-top: 16px;
+}
+
+.health-details > div {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  gap: 10px;
+  padding: 7px 0;
+}
+
+.health-details dd {
+  overflow-wrap: anywhere;
+}
+
+.health-actions {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.health-actions code {
+  font-size: 12px;
+}
+
+@keyframes pulse {
+  to {
+    opacity: 0.3;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pulsing {
+    animation: none;
+  }
+}

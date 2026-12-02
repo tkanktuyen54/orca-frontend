@@ -1,7 +1,7 @@
 # frontend
 
-Angular 22.3.0 starter with standalone components, routing, SCSS, and HttpClient.
-Requires a Node.js version supported by Angular 22; verified with Node 26.13.0.
+Angular 22.3.0 starter with standalone components, routing, HttpClient, and Spartan UI.
+Use a Node.js version supported by Angular 22. [Angular version compatibility](https://angular.dev/reference/versions)
 
 ## Local development
 
@@ -12,15 +12,35 @@ npm ci
 npm start
 ```
 
-Open http://localhost:4200. npm scripts use the project's local Angular CLI.
+Open http://localhost:4202. npm scripts use the project's local Angular CLI.
 
 The development server loads `proxy.conf.json` via `angular.json` and forwards
 `/api` requests to http://localhost:8080. The proxy is for local development;
 production hosting needs its own routing for `/api`.
 
+## Structure and UI
+
+Orca borrows the Transport ERP frontend's convention of grouping business features
+by domain and keeping reusable UI outside those features. The app shell and router
+live in `src/app`. The health request, response type, and UI live together in
+`src/app/features/backend-health`. Reusable Spartan Button and Card directives
+live in `src/app/components`.
+
+The manual Spartan UI setup uses Brain 1.11.1 and Angular CDK 22 for primitives,
+with Tailwind CSS 4 and the Spartan preset loaded from `src/styles.css`. The local
+Helm directives use the Nova style from the 1.11.1 release. Component styles can
+use SCSS. [Installation](https://spartan.ng/documentation/installation),
+[release](https://github.com/spartan-ng/spartan/tree/v1.11.1),
+[Button](https://spartan.ng/components/button), [Card](https://spartan.ng/components/card)
+
+The workspace uses an Emerald palette adapted from shadcn/vue. The system
+preference selects light or dark colors. Spartan components read the shared
+tokens in `src/styles.css`. Geist and Geist Mono are bundled with the app.
+[shadcn/vue Emerald theme](https://github.com/unovue/shadcn-vue/blob/dev/apps/v4/public/r/styles/new-york-v4/theme-emerald.json)
+
 ## Backend health
 
-The root component checks `GET /api/health` on startup. **Check again** retries it.
+The workspace checks `GET /api/health` on startup. **Check again** retries it.
 A successful response displays `status`, `service`, `javaVersion`, and `timestamp`:
 
 ```json
