@@ -166,17 +166,16 @@
         <footer class="pagination">
           <label hlmLabel
             >Hiển thị
-            <select
-              hlmNativeSelect
-              aria-label="Số bản ghi trên một trang"
-              [ngModel]="pageSize()"
-              (ngModelChange)="setPageSize($event)"
-            >
-              <option [ngValue]="10">10</option>
-              <option [ngValue]="20">20</option>
-              <option [ngValue]="50">50</option>
-              <option [ngValue]="100">100</option>
-            </select>
+            <hlm-select [ngModel]="pageSize()" (ngModelChange)="setPageSize($event)">
+              <hlm-select-trigger aria-label="Số bản ghi trên một trang" class="w-auto">
+                <hlm-select-value />
+              </hlm-select-trigger>
+              <hlm-select-content *hlmSelectPortal>
+                @for (size of pageSizes; track size) {
+                  <hlm-select-item [value]="size">{{ size }}</hlm-select-item>
+                }
+              </hlm-select-content>
+            </hlm-select>
             bản ghi trên 1 trang
           </label>
           <nav hlmPagination aria-label="Phân trang">

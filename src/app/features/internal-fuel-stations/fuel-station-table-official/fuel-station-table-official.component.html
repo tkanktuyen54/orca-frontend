@@ -27,29 +27,39 @@
                 />
               }
               @case ('status') {
-                <select
-                  hlmNativeSelect
-                  aria-label="Trạng thái cây dầu"
+                <hlm-select
                   [ngModel]="filters().status ?? ''"
                   (ngModelChange)="changeFilter('status', $event)"
+                  [itemToString]="statusLabel"
                 >
-                  <option value="">Trạng thái</option>
-                  <option value="active">Đang hoạt động</option>
-                  <option value="inactive">Chưa hoạt động</option>
-                </select>
+                  <hlm-select-trigger aria-label="Trạng thái cây dầu">
+                    <hlm-select-value placeholder="Trạng thái" />
+                  </hlm-select-trigger>
+                  <hlm-select-content *hlmSelectPortal>
+                    <hlm-select-item value="">Trạng thái</hlm-select-item>
+                    <hlm-select-item value="active">Đang hoạt động</hlm-select-item>
+                    <hlm-select-item value="inactive">Chưa hoạt động</hlm-select-item>
+                  </hlm-select-content>
+                </hlm-select>
               }
               @case ('representative') {
-                <select
-                  hlmNativeSelect
-                  aria-label="Người đại diện"
+                <hlm-select
                   [ngModel]="filters().representativeId ?? undefined"
                   (ngModelChange)="changeFilter('representativeId', $event)"
+                  [itemToString]="representativeLabel()"
                 >
-                  <option [ngValue]="undefined">Chọn người đại diện</option>
-                  @for (person of representatives(); track person.employeeId) {
-                    <option [ngValue]="person.employeeId">{{ person.fullName }}</option>
-                  }
-                </select>
+                  <hlm-select-trigger aria-label="Người đại diện">
+                    <hlm-select-value placeholder="Chọn người đại diện" />
+                  </hlm-select-trigger>
+                  <hlm-select-content *hlmSelectPortal>
+                    <hlm-select-item [value]="undefined">Chọn người đại diện</hlm-select-item>
+                    @for (person of representatives(); track person.employeeId) {
+                      <hlm-select-item [value]="person.employeeId">
+                        <app-fuel-station-representative [representative]="person" />
+                      </hlm-select-item>
+                    }
+                  </hlm-select-content>
+                </hlm-select>
               }
               @case ('address') {
                 <label hlmLabel class="cell-search">

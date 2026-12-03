@@ -124,26 +124,40 @@
                   <label hlmLabel for="fuel-editor-representative"
                     >Người đại diện <span class="required">*</span></label
                   >
-                  <select
-                    hlmNativeSelect
-                    id="fuel-editor-representative"
+                  <hlm-select
                     name="representative"
                     required
-                    [class.placeholder]="form().representative === null"
                     [ngModel]="form().representative"
                     (ngModelChange)="set('representative', $event)"
-                    [forceInvalid]="!!errors().representative?.length"
-                    [attr.aria-describedby]="
-                      errors().representative?.length ? 'fuel-editor-representative-error' : null
-                    "
+                    [itemToString]="representativeLabel()"
                   >
-                    <option [ngValue]="null">Chọn người đại diện</option>
-                    @for (person of representativeOptions(); track person.employeeId) {
-                      <option [ngValue]="person.employeeId">
-                        {{ person.employeeCode }} - {{ person.fullName }}
-                      </option>
-                    }
-                  </select>
+                    <hlm-select-trigger
+                      buttonId="fuel-editor-representative"
+                      class="[&_[data-slot=select-icon]]:size-6"
+                      [forceInvalid]="!!errors().representative?.length"
+                      [aria-describedby]="
+                        errors().representative?.length ? 'fuel-editor-representative-error' : null
+                      "
+                    >
+                      <hlm-select-placeholder>Chọn người đại diện</hlm-select-placeholder>
+                      <ng-template hlmSelectValueTemplate let-id>
+                        @if (representativeById().get(id); as person) {
+                          <app-fuel-station-representative
+                            [representative]="person"
+                            variant="value"
+                          />
+                        }
+                      </ng-template>
+                    </hlm-select-trigger>
+                    <hlm-select-content *hlmSelectPortal>
+                      <hlm-select-item [value]="null">Chọn người đại diện</hlm-select-item>
+                      @for (person of representativeOptions(); track person.employeeId) {
+                        <hlm-select-item [value]="person.employeeId">
+                          <app-fuel-station-representative [representative]="person" />
+                        </hlm-select-item>
+                      }
+                    </hlm-select-content>
+                  </hlm-select>
                   <ng-container
                     *ngTemplateOutlet="fieldError; context: { $implicit: 'representative' }"
                   />
@@ -218,29 +232,40 @@
                 >Sensor Igas <span class="required">*</span></label
               >
               <div class="sensor-controls">
-                <select
-                  hlmNativeSelect
-                  id="fuel-editor-sensor"
+                <hlm-select
                   name="sensor"
                   required
-                  [class.placeholder]="!form().sensor"
                   [ngModel]="form().sensor"
                   (ngModelChange)="set('sensor', $event)"
                   [disabled]="loadingSensors() || operation() !== null"
-                  [forceInvalid]="!!errors().sensor?.length"
-                  [attr.aria-describedby]="
-                    errors().sensor?.length ? 'fuel-editor-sensor-error' : 'fuel-editor-sensor-help'
-                  "
+                  [itemToString]="sensorLabel()"
                 >
-                  <option value="">
-                    {{ loadingSensors() ? 'Đang tải sensor…' : 'Chọn sensor Igas' }}
-                  </option>
-                  @for (sensor of sensorChoices(); track sensor.sensorExternalId) {
-                    <option [value]="sensor.sensorExternalId">
-                      {{ sensor.name }}{{ sensor.name !== sensor.code ? ' - ' + sensor.code : '' }}
-                    </option>
-                  }
-                </select>
+                  <hlm-select-trigger
+                    buttonId="fuel-editor-sensor"
+                    class="[&_[data-slot=select-icon]]:size-6"
+                    [forceInvalid]="!!errors().sensor?.length"
+                    [aria-describedby]="
+                      errors().sensor?.length
+                        ? 'fuel-editor-sensor-error'
+                        : 'fuel-editor-sensor-help'
+                    "
+                  >
+                    <hlm-select-value
+                      [placeholder]="loadingSensors() ? 'Đang tải sensor…' : 'Chọn sensor Igas'"
+                    />
+                  </hlm-select-trigger>
+                  <hlm-select-content *hlmSelectPortal>
+                    <hlm-select-item value="">
+                      {{ loadingSensors() ? 'Đang tải sensor…' : 'Chọn sensor Igas' }}
+                    </hlm-select-item>
+                    @for (sensor of sensorChoices(); track sensor.sensorExternalId) {
+                      <hlm-select-item [value]="sensor.sensorExternalId">
+                        {{ sensor.name
+                        }}{{ sensor.name !== sensor.code ? ' - ' + sensor.code : '' }}
+                      </hlm-select-item>
+                    }
+                  </hlm-select-content>
+                </hlm-select>
                 <button
                   hlmBtn
                   type="button"

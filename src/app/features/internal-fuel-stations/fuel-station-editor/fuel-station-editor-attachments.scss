@@ -1,5 +1,6 @@
-.sensor-controls select {
+.sensor-controls hlm-select {
   flex: 1;
+  min-width: 0;
 }
 .sensor-retry {
   display: flex;

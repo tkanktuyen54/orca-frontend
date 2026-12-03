@@ -1,5 +1,5 @@
 import { HlmTableContainer } from '../../components/table/hlm-table';
-import { HlmNativeSelect } from '../../components/native-select/hlm-native-select';
+import { HlmSelectImports } from '../../components/select';
 import { HlmLabel } from '../../components/label/hlm-label';
 import { HlmTextarea } from '../../components/textarea/hlm-textarea';
 import { HlmNativeDialog } from '../../components/dialog/hlm-native-dialog';
@@ -61,7 +61,7 @@ const emptyColumns: Record<FuelTab, readonly string[]> = {
   imports: [
     CdkScrollable,
     HlmTableContainer,
-    HlmNativeSelect,
+    HlmSelectImports,
     HlmLabel,
     HlmTextarea,
     HlmNativeDialog,
@@ -102,6 +102,7 @@ export class FuelStationListComponent {
   protected readonly pending = signal<number | null>(null);
   protected readonly page = signal(1);
   protected readonly pageSize = signal(50);
+  protected readonly pageSizes = [10, 20, 50, 100] as const;
   protected readonly pageCount = computed(() =>
     Math.max(1, Math.ceil(this.total() / this.pageSize())),
   );

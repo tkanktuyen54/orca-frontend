@@ -1,5 +1,6 @@
 import { HlmInput } from '../../../components/input/hlm-input';
-import { HlmNativeSelect } from '../../../components/native-select/hlm-native-select';
+import { HlmSelectImports } from '../../../components/select';
+import { FuelStationRepresentativeComponent } from '../fuel-station-representative.component';
 import { HlmLabel } from '../../../components/label/hlm-label';
 import { HlmTextarea } from '../../../components/textarea/hlm-textarea';
 import { HlmTableImports } from '../../../components/table/hlm-table';
@@ -100,7 +101,8 @@ const previewPageSize = 10;
   selector: 'app-fuel-station-editor',
   imports: [
     HlmInput,
-    HlmNativeSelect,
+    HlmSelectImports,
+    FuelStationRepresentativeComponent,
     HlmLabel,
     HlmTextarea,
     HlmTableImports,
@@ -164,12 +166,28 @@ export class FuelStationEditorComponent implements OnInit {
       ? [...options, draftRepresentative]
       : options;
   });
+  protected readonly representativeById = computed(
+    () => new Map(this.representativeOptions().map((person) => [person.employeeId, person])),
+  );
+  protected readonly representativeLabel = computed(() => {
+    const people = this.representativeById();
+    return (id: number) => people.get(id)?.fullName ?? '';
+  });
   protected readonly sensorChoices = computed(() => {
     const key = this.form().sensor;
     const options = this.sensorOptions();
     return key && !options.some((option) => option.sensorExternalId === key)
       ? [...options, { sensorExternalId: key, code: key, name: this.reading()?.name || key }]
       : options;
+  });
+  protected readonly sensorLabel = computed(() => {
+    const labels = new Map(
+      this.sensorChoices().map((sensor) => [
+        sensor.sensorExternalId,
+        sensor.name !== sensor.code ? `${sensor.name} - ${sensor.code}` : sensor.name,
+      ]),
+    );
+    return (key: string) => labels.get(key) ?? key;
   });
   protected readonly currentVolume = computed(
     () => this.curve()?.currentVolume?.currentVolumeLiters ?? null,

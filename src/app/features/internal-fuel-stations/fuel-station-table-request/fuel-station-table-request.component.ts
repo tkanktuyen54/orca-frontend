@@ -1,7 +1,7 @@
 import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
 import { ConnectedPosition } from '@angular/cdk/overlay';
 import { HlmInput } from '../../../components/input/hlm-input';
-import { HlmNativeSelect } from '../../../components/native-select/hlm-native-select';
+import { HlmSelectImports } from '../../../components/select';
 import { HlmTableImports } from '../../../components/table/hlm-table';
 import { HlmCheckbox } from '../../../components/checkbox/hlm-checkbox';
 import { HlmBadge } from '../../../components/badge/hlm-badge';
@@ -18,6 +18,7 @@ import {
   REQUEST_LABELS,
   RequestAction,
   RequestRow,
+  RequestStatus,
 } from '../fuel-station.model';
 
 const rowActionOrder = ['reject', 'approve', 'update', 'submit', 'revoke', 'delete'] as const;
@@ -29,7 +30,7 @@ const rowActionOrder = ['reject', 'approve', 'update', 'submit', 'revoke', 'dele
     CdkMenuItem,
     CdkMenuTrigger,
     HlmInput,
-    HlmNativeSelect,
+    HlmSelectImports,
     HlmTableImports,
     HlmCheckbox,
     HlmBadge,
@@ -75,6 +76,11 @@ export class FuelStationTableRequestComponent {
   };
   protected readonly initials = initials;
   protected readonly localDate = localDate;
+  protected readonly statusLabel = (status: RequestStatus) => REQUEST_LABELS[status];
+  protected readonly creatorLabel = computed(() => {
+    const labels = new Map(this.creators());
+    return (id: number) => labels.get(id) ?? '';
+  });
   protected readonly requestDisplay = computed(() => {
     const group = this.groupField();
     return groupFuelRows(

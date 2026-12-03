@@ -1,6 +1,7 @@
 import { HlmButtonImports } from '../../../components/button';
 import { HlmInput } from '../../../components/input/hlm-input';
-import { HlmNativeSelect } from '../../../components/native-select/hlm-native-select';
+import { HlmSelectImports } from '../../../components/select';
+import { FuelStationRepresentativeComponent } from '../fuel-station-representative.component';
 import { HlmLabel } from '../../../components/label/hlm-label';
 import { HlmTableImports } from '../../../components/table/hlm-table';
 import { HlmBadge } from '../../../components/badge/hlm-badge';
@@ -25,6 +26,7 @@ import {
   Representative,
   STATION_LABELS,
   StationRow,
+  StationStatus,
 } from '../fuel-station.model';
 
 @Component({
@@ -32,7 +34,8 @@ import {
   imports: [
     HlmButtonImports,
     HlmInput,
-    HlmNativeSelect,
+    HlmSelectImports,
+    FuelStationRepresentativeComponent,
     HlmLabel,
     HlmTableImports,
     HlmBadge,
@@ -62,6 +65,13 @@ export class FuelStationTableOfficialComponent {
   protected readonly stationLabels = STATION_LABELS;
   protected readonly initials = initials;
   protected readonly liters = liters;
+  protected readonly statusLabel = (status: StationStatus) => STATION_LABELS[status];
+  protected readonly representativeLabel = computed(() => {
+    const labels = new Map(
+      this.representatives().map((person) => [person.employeeId, person.fullName]),
+    );
+    return (id: number) => labels.get(id) ?? '';
+  });
   protected readonly officialDisplay = computed(() => {
     const group = this.groupField();
     return groupFuelRows(

@@ -6,7 +6,6 @@
 @import '@fontsource-variable/geist';
 @import '@fontsource-variable/geist-mono';
 @import '@fontsource-variable/inter';
-@import './app/components/native-select/hlm-native-select.css';
 @import './app/components/dialog/hlm-native-dialog.css';
 
 @custom-variant dark {

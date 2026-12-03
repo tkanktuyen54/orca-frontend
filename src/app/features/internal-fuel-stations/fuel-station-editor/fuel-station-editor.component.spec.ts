@@ -11,6 +11,13 @@ const stations = api + '/internal-fuel-stations';
 const requests = api + '/internal-fuel-station-requests';
 const creation = api + '/internal-fuel-station-creation-requests';
 const stamp = '2026-10-10T07:00:00Z';
+
+globalThis.ResizeObserver ??= class {
+  observe(): void {}
+  unobserve(): void {}
+  disconnect(): void {}
+} as unknown as typeof ResizeObserver;
+Element.prototype.scrollIntoView ??= function (): void {};
 const sensorKey = 'IGAS-DEMO-001';
 const otherSensorKey = 'IGAS-DEMO-002';
 const representative: Representative = {
@@ -151,14 +158,16 @@ describe('FuelStationEditorComponent', () => {
   }
 
   function select(field: string, index = 1): void {
-    const controlElement = control<HTMLSelectElement>(field);
-    controlElement.selectedIndex = index;
-    controlElement.dispatchEvent(new Event('change', { bubbles: true }));
+    const trigger = control<HTMLButtonElement>(field);
+    trigger.click();
+    fixture.detectChanges();
+    const listbox = document.getElementById(trigger.getAttribute('aria-controls')!)!;
+    listbox.querySelectorAll<HTMLElement>('[role="option"]')[index].click();
     fixture.detectChanges();
   }
 
   function sensorCheckButton(): HTMLButtonElement {
-    return page.querySelector<HTMLButtonElement>('.sensor-controls button')!;
+    return page.querySelector<HTMLButtonElement>('.sensor-controls > button')!;
   }
 
   function click(text: string): void {
@@ -239,7 +248,26 @@ describe('FuelStationEditorComponent', () => {
   it('checks iGAS, previews a real upload, computes both thresholds and submits a complete profile', async () => {
     await open();
     fill('name', 'Cây dầu Hà Đông');
-    select('representative');
+    const representativeTrigger = control<HTMLButtonElement>('representative');
+    representativeTrigger.click();
+    fixture.detectChanges();
+    const option = document
+      .getElementById(representativeTrigger.getAttribute('aria-controls')!)!
+      .querySelectorAll<HTMLElement>('[role="option"]')[1];
+    expect(option.querySelector('.sr-only')?.textContent).toBe(
+      'Nguyễn Thị Ngọc Ánh, ANH02, Điều hành',
+    );
+    expect(option.querySelector('img, [aria-hidden="true"]')?.textContent).toBe('NÁ');
+    option.click();
+    fixture.detectChanges();
+    expect(
+      representativeTrigger
+        .querySelector('[data-slot="select-placeholder"]')!
+        .hasAttribute('data-hidden'),
+    ).toBe(true);
+    expect(
+      representativeTrigger.querySelector('app-fuel-station-representative')?.textContent,
+    ).toBe('NÁANH02 - Nguyễn Thị Ngọc Ánh');
     fill('address', 'Hà Đông, Hà Nội');
     select('sensor');
     click('Kiểm tra kết nối');
@@ -414,7 +442,7 @@ describe('FuelStationEditorComponent', () => {
     await update();
     expect(sensorCheckButton().textContent?.trim()).toBe('Đang kiểm tra…');
     expect(sensorCheckButton().disabled).toBe(true);
-    expect(control<HTMLSelectElement>('sensor').disabled).toBe(true);
+    expect(control<HTMLButtonElement>('sensor').disabled).toBe(true);
     const failedCheck = http.expectOne(checkUrl);
     failedCheck.flush(
       { isSuccess: false, errorCode: 'IgasSensor.NotFound' },

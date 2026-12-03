@@ -73,42 +73,59 @@
         <label hlmLabel
           >Trạng thái
           @if (tab() === 'official') {
-            <select
-              hlmNativeSelect
+            <hlm-select
               [ngModel]="filters().status ?? ''"
               (ngModelChange)="changeFilter('status', $event)"
+              [itemToString]="stationStatusLabel"
             >
-              <option value="">Tất cả</option>
-              <option value="active">Đang hoạt động</option>
-              <option value="inactive">Chưa hoạt động</option>
-            </select>
+              <hlm-select-trigger>
+                <hlm-select-value placeholder="Tất cả" />
+              </hlm-select-trigger>
+              <hlm-select-content *hlmSelectPortal>
+                <hlm-select-item value="">Tất cả</hlm-select-item>
+                <hlm-select-item value="active">Đang hoạt động</hlm-select-item>
+                <hlm-select-item value="inactive">Chưa hoạt động</hlm-select-item>
+              </hlm-select-content>
+            </hlm-select>
           } @else {
-            <select
-              hlmNativeSelect
+            <hlm-select
               [ngModel]="filters().status ?? ''"
               (ngModelChange)="changeFilter('status', $event)"
+              [itemToString]="requestStatusLabel"
             >
-              <option value="">Tất cả</option>
-              <option value="draft">Bản nháp</option>
-              <option value="pendingApproval">Chờ phê duyệt</option>
-              <option value="rejected">Đã từ chối</option>
-              <option value="revoked">Đã thu hồi</option>
-            </select>
+              <hlm-select-trigger>
+                <hlm-select-value placeholder="Tất cả" />
+              </hlm-select-trigger>
+              <hlm-select-content *hlmSelectPortal>
+                <hlm-select-item value="">Tất cả</hlm-select-item>
+                <hlm-select-item value="draft">Bản nháp</hlm-select-item>
+                <hlm-select-item value="pendingApproval">Chờ phê duyệt</hlm-select-item>
+                <hlm-select-item value="rejected">Đã từ chối</hlm-select-item>
+                <hlm-select-item value="revoked">Đã thu hồi</hlm-select-item>
+              </hlm-select-content>
+            </hlm-select>
           }
         </label>
         @if (tab() === 'official') {
           <label hlmLabel
             >Người đại diện
-            <select
-              hlmNativeSelect
+            <hlm-select
               [ngModel]="filters().representativeId ?? undefined"
               (ngModelChange)="changeFilter('representativeId', $event)"
+              [itemToString]="representativeLabel()"
             >
-              <option [ngValue]="undefined">Tất cả</option>
-              @for (person of representatives(); track person.employeeId) {
-                <option [ngValue]="person.employeeId">{{ person.fullName }}</option>
-              }
-            </select>
+              <hlm-select-trigger>
+                <hlm-select-value placeholder="Tất cả" />
+              </hlm-select-trigger>
+              <hlm-select-content *hlmSelectPortal>
+                <hlm-select-item [value]="undefined">Tất cả</hlm-select-item>
+                @for (person of representatives(); track person.employeeId) {
+                  <hlm-select-item [value]="person.employeeId">
+                    <app-fuel-station-representative [representative]="person" />
+                  </hlm-select-item>
+                }
+              </hlm-select-content>
+            </hlm-select>
           </label>
           <label hlmLabel
             >Địa chỉ
@@ -132,16 +149,21 @@
         } @else {
           <label hlmLabel
             >Người tạo
-            <select
-              hlmNativeSelect
+            <hlm-select
               [ngModel]="filters().createdById ?? undefined"
               (ngModelChange)="changeFilter('createdById', $event)"
+              [itemToString]="creatorLabel()"
             >
-              <option [ngValue]="undefined">Tất cả</option>
-              @for (person of creators(); track person[0]) {
-                <option [ngValue]="person[0]">{{ person[1] }}</option>
-              }
-            </select>
+              <hlm-select-trigger>
+                <hlm-select-value placeholder="Tất cả" />
+              </hlm-select-trigger>
+              <hlm-select-content *hlmSelectPortal>
+                <hlm-select-item [value]="undefined">Tất cả</hlm-select-item>
+                @for (person of creators(); track person[0]) {
+                  <hlm-select-item [value]="person[0]">{{ person[1] }}</hlm-select-item>
+                }
+              </hlm-select-content>
+            </hlm-select>
           </label>
           <label hlmLabel
             >Từ ngày

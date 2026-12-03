@@ -52,31 +52,39 @@
                 />
               }
               @case ('status') {
-                <select
-                  hlmNativeSelect
-                  aria-label="Trạng thái yêu cầu"
+                <hlm-select
                   [ngModel]="filters().status ?? ''"
                   (ngModelChange)="changeFilter('status', $event)"
+                  [itemToString]="statusLabel"
                 >
-                  <option value="">Trạng thái</option>
-                  <option value="draft">Bản nháp</option>
-                  <option value="pendingApproval">Chờ phê duyệt</option>
-                  <option value="rejected">Đã từ chối</option>
-                  <option value="revoked">Đã thu hồi</option>
-                </select>
+                  <hlm-select-trigger aria-label="Trạng thái yêu cầu">
+                    <hlm-select-value placeholder="Trạng thái" />
+                  </hlm-select-trigger>
+                  <hlm-select-content *hlmSelectPortal>
+                    <hlm-select-item value="">Trạng thái</hlm-select-item>
+                    <hlm-select-item value="draft">Bản nháp</hlm-select-item>
+                    <hlm-select-item value="pendingApproval">Chờ phê duyệt</hlm-select-item>
+                    <hlm-select-item value="rejected">Đã từ chối</hlm-select-item>
+                    <hlm-select-item value="revoked">Đã thu hồi</hlm-select-item>
+                  </hlm-select-content>
+                </hlm-select>
               }
               @case ('creator') {
-                <select
-                  hlmNativeSelect
-                  aria-label="Người tạo yêu cầu"
+                <hlm-select
                   [ngModel]="filters().createdById ?? undefined"
                   (ngModelChange)="changeFilter('createdById', $event)"
+                  [itemToString]="creatorLabel()"
                 >
-                  <option [ngValue]="undefined">Chọn người tạo yêu cầu</option>
-                  @for (person of creators(); track person[0]) {
-                    <option [ngValue]="person[0]">{{ person[1] }}</option>
-                  }
-                </select>
+                  <hlm-select-trigger aria-label="Người tạo yêu cầu">
+                    <hlm-select-value placeholder="Chọn người tạo yêu cầu" />
+                  </hlm-select-trigger>
+                  <hlm-select-content *hlmSelectPortal>
+                    <hlm-select-item [value]="undefined">Chọn người tạo yêu cầu</hlm-select-item>
+                    @for (person of creators(); track person[0]) {
+                      <hlm-select-item [value]="person[0]">{{ person[1] }}</hlm-select-item>
+                    }
+                  </hlm-select-content>
+                </hlm-select>
               }
               @case ('createdAt') {
                 <button

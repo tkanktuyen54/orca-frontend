@@ -7,6 +7,13 @@ import { FuelStationListComponent } from './fuel-station-list.component';
 import { fuelMessage } from './fuel-station-errors';
 import { RequestRow } from './fuel-station.model';
 
+globalThis.ResizeObserver ??= class {
+  observe(): void {}
+  unobserve(): void {}
+  disconnect(): void {}
+} as unknown as typeof ResizeObserver;
+Element.prototype.scrollIntoView ??= function (): void {};
+
 const base = '/api/fuel-management/v1';
 const stations = base + '/internal-fuel-stations';
 const requests = base + '/internal-fuel-station-requests';
@@ -230,12 +237,17 @@ describe('FuelStationListComponent', () => {
 
   it('forwards selected filters to the export endpoint', async () => {
     await load();
-    const status = page.querySelector<HTMLSelectElement>(
-      'select[aria-label="Trạng thái cây dầu"]',
+    const status = page.querySelector<HTMLButtonElement>(
+      'button[role="combobox"][aria-label="Trạng thái cây dầu"]',
     )!;
-    status.value = 'active';
-    status.dispatchEvent(new Event('change'));
+    status.click();
     fixture.detectChanges();
+    const listbox = document.getElementById(status.getAttribute('aria-controls')!)!;
+    [...listbox.querySelectorAll<HTMLElement>('[role="option"]')]
+      .find((option) => option.textContent?.trim() === 'Đang hoạt động')!
+      .click();
+    fixture.detectChanges();
+    expect(status.textContent?.trim()).toBe('Đang hoạt động');
     http
       .expectOne((request) => request.url === stations && request.params.get('status') === 'active')
       .flush({ isSuccess: true, data: { items: [], totalCount: 0, page: 1, pageSize: 50 } });
