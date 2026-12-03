@@ -21,7 +21,7 @@
   right: 10px;
   top: 50%;
   transform: translateY(-50%);
-  color: #71717a;
+  color: var(--muted-foreground);
   pointer-events: none;
 }
 .metric-label {
@@ -42,12 +42,12 @@
 }
 .current-volume .metric-label,
 .reading-source {
-  color: #288748;
+  color: var(--primary);
 }
 .current-volume input {
-  border-color: #5dba80 !important;
-  background: #f8faf8 !important;
-  color: #137139;
+  border-color: color-mix(in oklab, var(--primary) 35%, var(--border)) !important;
+  background: var(--accent) !important;
+  color: var(--primary);
 }
 .current-volume input[aria-invalid='true'] {
   border-color: var(--destructive) !important;
@@ -62,7 +62,7 @@
   color: var(--threshold-red);
 }
 .pump-threshold input {
-  border-color: #f57575 !important;
+  border-color: color-mix(in oklab, var(--destructive) 45%, var(--border)) !important;
 }
 .threshold-modes {
   display: flex;
@@ -72,10 +72,10 @@
   padding: 2px;
 }
 .threshold-modes button {
-  color: #676771;
+  color: var(--muted-foreground);
 }
 .threshold-modes button[aria-pressed='true'] {
-  background: #fbe3e3;
+  background: color-mix(in oklab, var(--destructive) 10%, var(--card));
   color: var(--threshold-red);
 }
 
@@ -93,7 +93,7 @@
   width: 62px;
   height: 6px;
   border-radius: 6px 6px 0 0;
-  background: #a1a1aa;
+  background: var(--muted-foreground);
 }
 .tank {
   position: relative;
@@ -101,7 +101,7 @@
   height: 184px;
   overflow: hidden;
   border-radius: 9px;
-  background: #e4e4e7;
+  background: var(--border);
 }
 .tank-fill,
 .tank-po,
@@ -139,16 +139,16 @@
   border-radius: 3px;
 }
 .tank-current-label {
-  color: #21844a;
-  background: #edf7ee;
+  color: var(--status-online);
+  background: var(--accent);
 }
 .tank-po-label {
-  color: #9a6502;
-  background: #fff9db;
+  color: var(--fuel-warning);
+  background: color-mix(in oklab, var(--fuel-warning) 12%, var(--card));
 }
 .tank-minimum-label {
-  color: #b62828;
-  background: #fbe3e3;
+  color: var(--destructive);
+  background: color-mix(in oklab, var(--destructive) 10%, var(--card));
 }
 
 .po-config {
@@ -157,7 +157,7 @@
   padding: 11px;
   border: 1px solid var(--po-border);
   border-radius: 12px;
-  background: #fff9df;
+  background: color-mix(in oklab, var(--fuel-warning) 12%, var(--card));
 }
 .po-config .metric-label,
 .operator {
@@ -186,7 +186,7 @@
   gap: 8px;
 }
 .po-result output {
-  border-color: #e7ad47;
+  border-color: color-mix(in oklab, var(--fuel-warning) 35%, var(--border));
 }
 .operator {
   font-weight: 700;

@@ -1,20 +1,30 @@
+import { HlmLabel } from '../../../components/label/hlm-label';
+import { HlmTextarea } from '../../../components/textarea/hlm-textarea';
+import { HlmNativeDialog } from '../../../components/dialog/hlm-native-dialog';
+import { HlmBadge } from '../../../components/badge/hlm-badge';
 import { HttpErrorResponse } from '@angular/common/http';
 import {
+  afterNextRender,
   Component,
   computed,
   DestroyRef,
+  ElementRef,
   effect,
   inject,
+  Injector,
   input,
   output,
   signal,
   untracked,
+  viewChild,
+  viewChildren,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { firstValueFrom, Observable } from 'rxjs';
 import { HlmButtonImports } from '../../../components/button';
+import { buttonVariants } from '../../../components/button/hlm-button';
+import { hlm } from '../../../components/utils/hlm';
 import { downloadFuelFile, FuelStationApi } from '../fuel-station-api.service';
-import { FuelStationDialog } from '../fuel-station-dialog.directive';
 import { fuelError, fuelMessage } from '../fuel-station-errors';
 import { FuelStationHistoryComponent } from './fuel-station-history.component';
 import {
@@ -55,7 +65,15 @@ export const TRANSITION_SUCCESS: Record<FuelTransition, string> = {
 
 @Component({
   selector: 'app-fuel-station-detail',
-  imports: [FormsModule, HlmButtonImports, FuelStationDialog, FuelStationHistoryComponent],
+  imports: [
+    HlmLabel,
+    HlmTextarea,
+    HlmNativeDialog,
+    HlmBadge,
+    FormsModule,
+    HlmButtonImports,
+    FuelStationHistoryComponent,
+  ],
   templateUrl: './fuel-station-detail.component.html',
   styleUrls: [
     '../fuel-station-ui.scss',
@@ -70,6 +88,10 @@ export class FuelStationDetailComponent {
   readonly edit = output<FuelDetailEdit>();
 
   private readonly api = inject(FuelStationApi);
+  private readonly injector = inject(Injector);
+  private readonly menuRegion = viewChild<ElementRef<HTMLElement>>('menuRegion');
+  private readonly menuTrigger = viewChild<ElementRef<HTMLButtonElement>>('menuTrigger');
+  private readonly menuItems = viewChildren<ElementRef<HTMLButtonElement>>('menuItem');
   private readonly reload = signal(0);
   private closeTimer?: ReturnType<typeof setTimeout>;
   private intent: FuelTransition | null = null;
@@ -149,6 +171,11 @@ export class FuelStationDetailComponent {
     update: 'edit',
     delete: 'remove',
   };
+  // Apply Nova styles directly so the menu can manage the native tab order.
+  protected readonly menuTriggerClasses = hlm(
+    buttonVariants({ variant: 'ghost', size: 'icon-xs' }),
+  );
+  protected readonly menuItemClasses = hlm(buttonVariants({ variant: 'ghost' }));
   protected readonly liters = liters;
   protected readonly localDate = localDate;
   protected readonly initials = initials;
@@ -165,6 +192,7 @@ export class FuelStationDetailComponent {
           this.intent = target.kind === 'request' ? (target.action ?? null) : null;
           this.detail.set(null);
           this.view.set('detail');
+          this.closeMenu();
           this.notice.set('');
         }
         this.loading.set(true);
@@ -219,6 +247,7 @@ export class FuelStationDetailComponent {
 
   protected close(): void {
     if (this.actionBusy() || this.closing()) return;
+    this.closeMenu();
     const reduced =
       typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reduced) {
@@ -233,23 +262,85 @@ export class FuelStationDetailComponent {
     this.reload.update((value) => value + 1);
   }
 
+  protected openMenu(focusLast = false): void {
+    this.menuOpen.set(true);
+    afterNextRender(
+      {
+        write: () => {
+          const items = this.menuItems();
+          (focusLast ? items.at(-1) : items[0])?.nativeElement.focus();
+        },
+      },
+      { injector: this.injector },
+    );
+  }
+
+  protected closeMenu(restoreFocus = false): void {
+    if (!this.menuOpen()) return;
+    this.menuOpen.set(false);
+    if (restoreFocus) this.menuTrigger()?.nativeElement.focus({ preventScroll: true });
+  }
+
+  protected closeMenuOutside(target: EventTarget | null): void {
+    if (
+      this.menuOpen() &&
+      target instanceof Node &&
+      !this.menuRegion()?.nativeElement.contains(target)
+    ) {
+      this.closeMenu();
+    }
+  }
+
+  protected closeMenuOnEscape(event: Event): void {
+    if (!this.menuOpen()) return;
+    event.preventDefault();
+    event.stopPropagation();
+    this.closeMenu(true);
+  }
+
+  protected onMenuKeydown(event: KeyboardEvent): void {
+    const items = this.menuItems();
+    const index = items.findIndex((item) => item.nativeElement === event.target);
+    let next: ElementRef<HTMLButtonElement> | undefined;
+    switch (event.key) {
+      case 'ArrowDown':
+        next = items[index + 1] ?? items[0];
+        break;
+      case 'ArrowUp':
+        next = items[index - 1] ?? items.at(-1);
+        break;
+      case 'Home':
+        next = items[0];
+        break;
+      case 'End':
+        next = items.at(-1);
+        break;
+      default:
+        return;
+    }
+    event.preventDefault();
+    next?.nativeElement.focus();
+  }
+
   protected toggleHistory(): void {
     this.notice.set('');
-    this.menuOpen.set(false);
+    this.closeMenu();
     this.view.update((view) => (view === 'history' ? 'detail' : 'history'));
   }
 
   protected openEdit(action: RequestAction): void {
-    this.menuOpen.set(false);
+    this.closeMenu(true);
     const request = this.request();
     if (request && EDITS.includes(action) && this.available().includes(action)) {
       this.edit.emit({ kind: 'edit', id: request.id, submit: action === 'submit' || undefined });
     }
   }
 
-  protected confirm(action: FuelTransition): void {
-    this.menuOpen.set(false);
+  protected confirm(action: FuelTransition, trigger?: EventTarget | null): void {
+    // A nested dialog returns focus to the persistent trigger after the menu item disappears.
+    this.closeMenu(true);
     if (!this.available().includes(action)) return;
+    if (trigger instanceof HTMLButtonElement) trigger.focus({ preventScroll: true });
     this.reason.set('');
     this.actionError.set('');
     this.conflict.set(false);

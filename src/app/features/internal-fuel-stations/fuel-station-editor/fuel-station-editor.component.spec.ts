@@ -12,6 +12,7 @@ const requests = api + '/internal-fuel-station-requests';
 const creation = api + '/internal-fuel-station-creation-requests';
 const stamp = '2026-10-10T07:00:00Z';
 const sensorKey = 'IGAS-DEMO-001';
+const otherSensorKey = 'IGAS-DEMO-002';
 const representative: Representative = {
   employeeId: 7,
   employeeCode: 'ANH02',
@@ -129,7 +130,12 @@ describe('FuelStationEditorComponent', () => {
     fixture.detectChanges();
     const options = http.expectOne(stations + '/sensors/igas/options');
     expect(options.request.headers.get('X-Fuel-Actor')).toBe('creator');
-    options.flush(envelope([{ sensorExternalId: sensorKey, code: sensorKey, name: 'Hà Đông' }]));
+    options.flush(
+      envelope([
+        { sensorExternalId: sensorKey, code: sensorKey, name: 'Hà Đông' },
+        { sensorExternalId: otherSensorKey, code: otherSensorKey, name: 'Cầu Giấy' },
+      ]),
+    );
     if (panel.kind === 'create') await update();
   }
 
@@ -144,11 +150,15 @@ describe('FuelStationEditorComponent', () => {
     fixture.detectChanges();
   }
 
-  function select(field: string): void {
+  function select(field: string, index = 1): void {
     const controlElement = control<HTMLSelectElement>(field);
-    controlElement.selectedIndex = 1;
+    controlElement.selectedIndex = index;
     controlElement.dispatchEvent(new Event('change', { bubbles: true }));
     fixture.detectChanges();
+  }
+
+  function sensorCheckButton(): HTMLButtonElement {
+    return page.querySelector<HTMLButtonElement>('.sensor-controls button')!;
   }
 
   function click(text: string): void {
@@ -199,11 +209,17 @@ describe('FuelStationEditorComponent', () => {
   it('shows the four stages, flags missing submit fields, and accepts a partial draft', async () => {
     await open();
     expect(page.querySelectorAll('.editor-stage')).toHaveLength(4);
+    expect(sensorCheckButton().disabled).toBe(true);
+    expect(sensorCheckButton().textContent?.trim()).toBe('Kiểm tra kết nối');
     click('Tạo mới');
     await update();
     expect(control('name').getAttribute('aria-invalid')).toBe('true');
     expect(page.textContent).toContain('Nhập tên cây dầu.');
     expect(page.textContent).toContain('Tải lên file barem dầu.');
+    expect(control('sensor-error').textContent).toContain('Chọn sensor Igas.');
+    expect(sensorCheckButton().disabled).toBe(true);
+    expect(sensorCheckButton().textContent?.trim()).toBe('Kiểm tra kết nối');
+    http.expectNone(stations + '/sensors/igas/check');
     http.expectNone(creation + '/submissions');
 
     fill('name', '  Cây dầu Hà Đông  ');
@@ -232,6 +248,7 @@ describe('FuelStationEditorComponent', () => {
     check.flush(envelope(reading));
     await update();
     expect(page.textContent).toContain('Lấy dữ liệu thành công!');
+    expect(sensorCheckButton().textContent?.trim()).toBe('Kiểm tra kết nối');
 
     upload(barem.originalFileName);
     const attachment = http.expectOne({ method: 'POST', url: stations + '/barem/upload' });
@@ -326,7 +343,7 @@ describe('FuelStationEditorComponent', () => {
     );
     expect(changed).not.toHaveBeenCalled();
     fill('threshold', '16');
-    expect(control('threshold').getAttribute('aria-invalid')).toBe('false');
+    expect(control('threshold').hasAttribute('aria-invalid')).toBe(false);
     click('Lưu nháp');
     const save = http.expectOne({ method: 'PUT', url: creation + '/22/draft' });
     expect(save.request.body).toMatchObject({
@@ -354,6 +371,7 @@ describe('FuelStationEditorComponent', () => {
     );
     await update();
     expect(page.textContent).toContain('Mất kết nối');
+    expect(sensorCheckButton().textContent?.trim()).toBe('Thử lại');
     click('Tạo mới');
     http.expectNone(creation + '/submissions');
 
@@ -383,5 +401,54 @@ describe('FuelStationEditorComponent', () => {
     expect(page.querySelector('#fuel-editor-barem-error')?.textContent).toContain(
       'hàng 7 không hợp lệ: -120',
     );
+  });
+
+  it('retries a failed check for the selected sensor and resets its outcome on selection changes', async () => {
+    await open();
+    const checkUrl = stations + '/sensors/igas/check';
+    click('Tạo mới');
+    select('sensor');
+    expect(control('sensor-error').textContent).toContain('Kiểm tra kết nối sensor và lấy số đo.');
+
+    click('Kiểm tra kết nối');
+    await update();
+    expect(sensorCheckButton().textContent?.trim()).toBe('Đang kiểm tra…');
+    expect(sensorCheckButton().disabled).toBe(true);
+    expect(control<HTMLSelectElement>('sensor').disabled).toBe(true);
+    const failedCheck = http.expectOne(checkUrl);
+    failedCheck.flush(
+      { isSuccess: false, errorCode: 'IgasSensor.NotFound' },
+      { status: 404, statusText: 'Not Found' },
+    );
+    await update();
+    expect(control('sensor-error').textContent).toContain('Không tìm thấy sensor Igas');
+    expect(sensorCheckButton().textContent?.trim()).toBe('Thử lại');
+    expect(sensorCheckButton().disabled).toBe(false);
+
+    click('Thử lại');
+    const retry = http.expectOne(checkUrl);
+    expect(retry.request.body).toEqual({ vendor: 'igas', sensorExternalId: sensorKey });
+    retry.flush(envelope({ ...reading, lastHeightCm: null, messageCode: 'sensorReadingMissing' }));
+    await update();
+    expect(page.textContent).toContain('Sensor đã kết nối nhưng chưa gửi số đo nào.');
+    expect(sensorCheckButton().textContent?.trim()).toBe('Thử lại');
+
+    select('sensor', 2);
+    expect(page.textContent).not.toContain('Sensor đã kết nối nhưng chưa gửi số đo nào.');
+    expect(sensorCheckButton().textContent?.trim()).toBe('Kiểm tra kết nối');
+    click('Kiểm tra kết nối');
+    const otherCheck = http.expectOne(checkUrl);
+    expect(otherCheck.request.body).toEqual({ vendor: 'igas', sensorExternalId: otherSensorKey });
+    otherCheck.flush(
+      envelope({ ...reading, sensorExternalId: otherSensorKey, isConnected: false }),
+    );
+    await update();
+    expect(sensorCheckButton().textContent?.trim()).toBe('Thử lại');
+
+    select('sensor', 0);
+    expect(sensorCheckButton().disabled).toBe(true);
+    expect(sensorCheckButton().textContent?.trim()).toBe('Kiểm tra kết nối');
+    select('sensor');
+    expect(sensorCheckButton().textContent?.trim()).toBe('Kiểm tra kết nối');
   });
 });

@@ -6,6 +6,8 @@
 @import '@fontsource-variable/geist';
 @import '@fontsource-variable/geist-mono';
 @import '@fontsource-variable/inter';
+@import './app/components/native-select/hlm-native-select.css';
+@import './app/components/dialog/hlm-native-dialog.css';
 
 @custom-variant dark {
   @media (prefers-color-scheme: dark) {
@@ -37,6 +39,8 @@
   --input: var(--border);
   --ring: var(--primary);
   --status-online: oklch(0.527 0.154 150.069);
+  --fuel-info: oklch(0.49 0.17 260);
+  --fuel-warning: oklch(0.52 0.12 75);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -54,6 +58,8 @@
     --border: oklch(1 0 0 / 10%);
     --input: oklch(1 0 0 / 15%);
     --status-online: oklch(0.792 0.209 151.711);
+    --fuel-info: oklch(0.75 0.12 255);
+    --fuel-warning: oklch(0.82 0.13 82);
   }
 }
 

@@ -1,3 +1,7 @@
+import { HlmInput } from '../../../components/input/hlm-input';
+import { HlmNativeSelect } from '../../../components/native-select/hlm-native-select';
+import { HlmLabel } from '../../../components/label/hlm-label';
+import { HlmCheckbox } from '../../../components/checkbox/hlm-checkbox';
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { HlmButtonImports } from '../../../components/button';
@@ -9,7 +13,7 @@ export type FuelToolbarMenu = 'filter' | 'group' | 'columns';
 
 @Component({
   selector: 'app-fuel-station-toolbar',
-  imports: [FormsModule, HlmButtonImports],
+  imports: [HlmInput, HlmNativeSelect, HlmLabel, HlmCheckbox, FormsModule, HlmButtonImports],
   templateUrl: './fuel-station-toolbar.component.html',
   styleUrl: './fuel-station-toolbar.component.scss',
   host: { class: 'block' },

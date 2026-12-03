@@ -1,7 +1,8 @@
 <div class="fuel-toolbar">
-  <label class="search-control">
+  <label hlmLabel class="search-control">
     <img src="internal-fuel-stations/search.svg" alt="" />
     <input
+      hlmInput
       type="search"
       placeholder="Tìm kiếm..."
       aria-label="Tìm kiếm"
@@ -26,7 +27,7 @@
     @if (menu() === 'group') {
       <div class="tool-popover" aria-label="Nhóm trên trang">
         <p>Nhóm bản ghi trên trang</p>
-        <label
+        <label hlmLabel
           ><input
             type="radio"
             name="fuel-group"
@@ -35,7 +36,7 @@
           />
           Không nhóm</label
         >
-        <label
+        <label hlmLabel
           ><input
             type="radio"
             name="fuel-group"
@@ -44,7 +45,7 @@
           />
           Trạng thái</label
         >
-        <label
+        <label hlmLabel
           ><input
             type="radio"
             name="fuel-group"
@@ -69,10 +70,11 @@
     @if (menu() === 'filter') {
       <div class="tool-popover filter-popover" aria-label="Bộ lọc">
         <p>Bộ lọc danh sách</p>
-        <label
+        <label hlmLabel
           >Trạng thái
           @if (tab() === 'official') {
             <select
+              hlmNativeSelect
               [ngModel]="filters().status ?? ''"
               (ngModelChange)="changeFilter('status', $event)"
             >
@@ -82,6 +84,7 @@
             </select>
           } @else {
             <select
+              hlmNativeSelect
               [ngModel]="filters().status ?? ''"
               (ngModelChange)="changeFilter('status', $event)"
             >
@@ -94,9 +97,10 @@
           }
         </label>
         @if (tab() === 'official') {
-          <label
+          <label hlmLabel
             >Người đại diện
             <select
+              hlmNativeSelect
               [ngModel]="filters().representativeId ?? undefined"
               (ngModelChange)="changeFilter('representativeId', $event)"
             >
@@ -106,16 +110,18 @@
               }
             </select>
           </label>
-          <label
+          <label hlmLabel
             >Địa chỉ
             <input
+              hlmInput
               [ngModel]="filters().address ?? ''"
               (ngModelChange)="changeFilter('address', $event)"
           /></label>
           @for (column of numberColumns; track column.key) {
-            <label
+            <label hlmLabel
               >{{ column.title }}
               <input
+                hlmInput
                 type="number"
                 min="0"
                 [ngModel]="filters()[column.key] ?? null"
@@ -124,9 +130,10 @@
             </label>
           }
         } @else {
-          <label
+          <label hlmLabel
             >Người tạo
             <select
+              hlmNativeSelect
               [ngModel]="filters().createdById ?? undefined"
               (ngModelChange)="changeFilter('createdById', $event)"
             >
@@ -136,16 +143,18 @@
               }
             </select>
           </label>
-          <label
+          <label hlmLabel
             >Từ ngày
             <input
+              hlmInput
               type="date"
               [ngModel]="filters().createdFrom ?? ''"
               (ngModelChange)="changeFilter('createdFrom', $event)"
           /></label>
-          <label
+          <label hlmLabel
             >Đến ngày
             <input
+              hlmInput
               type="date"
               [ngModel]="filters().createdTo ?? ''"
               (ngModelChange)="changeFilter('createdTo', $event)"
@@ -178,21 +187,22 @@
       [attr.aria-expanded]="menu() === 'columns'"
       (click)="toggleMenu('columns')"
     >
-      <img src="internal-fuel-stations/settings.svg" alt="" /> Tuỳ chỉnh
+      <img src="internal-fuel-stations/settings.svg" alt="" /> Tùy chỉnh
     </button>
     @if (menu() === 'columns') {
-      <div class="tool-popover" aria-label="Tuỳ chỉnh cột">
+      <div class="tool-popover" aria-label="Tùy chỉnh cột">
         <p>Cột hiển thị</p>
         @for (column of columns(); track column.key) {
-          <label>
-            <input
-              type="checkbox"
+          <span class="column-option">
+            <hlm-checkbox
+              [inputId]="'fuel-column-' + column.key"
+              [aria-label]="column.title"
               [checked]="visibleColumns().includes(column.key)"
               [disabled]="column.key === 'name' || column.key === 'actions'"
-              (change)="columnToggled.emit(column.key)"
+              (checkedChange)="columnToggled.emit(column.key)"
             />
-            {{ column.title }}
-          </label>
+            <label hlmLabel [for]="'fuel-column-' + column.key">{{ column.title }}</label>
+          </span>
         }
       </div>
     }

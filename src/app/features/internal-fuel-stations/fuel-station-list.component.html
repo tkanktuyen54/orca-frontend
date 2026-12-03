@@ -52,9 +52,10 @@
   </nav>
 
   <main class="fuel-content">
-    <nav class="fuel-tabs" aria-label="Danh sách cây dầu">
+    <nav hlmTabNav class="fuel-tabs" aria-label="Danh sách cây dầu">
       <button
         type="button"
+        hlmTabNavTrigger
         [attr.aria-pressed]="tab() === 'official'"
         (click)="changeTab('official')"
       >
@@ -63,14 +64,19 @@
       @if (canSeeRequests()) {
         <button
           type="button"
+          hlmTabNavTrigger
           [attr.aria-pressed]="tab() === 'requests'"
           (click)="changeTab('requests')"
         >
           Chờ duyệt
           @if (pending(); as count) {
-            <span class="tab-count" [attr.aria-label]="count + ' yêu cầu chờ phê duyệt'">{{
-              count
-            }}</span>
+            <span
+              hlmBadge
+              variant="secondary"
+              class="tab-count"
+              [attr.aria-label]="count + ' yêu cầu chờ phê duyệt'"
+              >{{ count }}</span
+            >
           }
         </button>
       }
@@ -108,7 +114,13 @@
           (createRequested)="panel.set({ kind: 'create' })"
         />
 
-        <div class="fuel-table-scroll" [attr.aria-busy]="loading()">
+        <div
+          #tableScroll
+          hlmTableContainer
+          cdkScrollable
+          class="fuel-table-scroll"
+          [attr.aria-busy]="loading()"
+        >
           @if (tab() === 'official') {
             <app-fuel-station-table-official
               [rows]="rows()"
@@ -152,9 +164,10 @@
           </div>
         }
         <footer class="pagination">
-          <label
+          <label hlmLabel
             >Hiển thị
             <select
+              hlmNativeSelect
               aria-label="Số bản ghi trên một trang"
               [ngModel]="pageSize()"
               (ngModelChange)="setPageSize($event)"
@@ -166,7 +179,7 @@
             </select>
             bản ghi trên 1 trang
           </label>
-          <nav aria-label="Phân trang">
+          <nav hlmPagination aria-label="Phân trang">
             <button
               hlmBtn
               type="button"
@@ -180,13 +193,13 @@
             </button>
             @for (item of pages(); track item; let index = $index) {
               @if (index > 0 && item - pages()[index - 1] > 1) {
-                <span aria-hidden="true">…</span>
+                <span hlmPaginationEllipsis>…</span>
               }
               <button
                 hlmBtn
                 type="button"
                 size="icon"
-                [variant]="item === page() ? 'default' : 'outline'"
+                [variant]="item === page() ? 'outline' : 'ghost'"
                 [attr.aria-current]="item === page() ? 'page' : null"
                 [attr.aria-label]="'Trang ' + item"
                 (click)="page.set(item)"
@@ -241,9 +254,11 @@
   }
   @if (confirmation(); as confirm) {
     <dialog
-      appFuelDialog
+      hlmNativeDialog
+      variant="alert-dialog"
       class="fuel-dialog confirm-dialog"
       aria-labelledby="fuel-confirm-title"
+      aria-describedby="fuel-confirm-description"
       (dismissed)="!actionBusy() && confirmation.set(null)"
     >
       <header>
@@ -253,10 +268,13 @@
       </header>
       <div class="fuel-dialog-body">
         @if (confirm.action === 'approve') {
-          <p>Phê duyệt sẽ tạo bản ghi cây dầu chính thức cho từng yêu cầu đủ điều kiện.</p>
+          <p id="fuel-confirm-description">
+            Phê duyệt sẽ tạo bản ghi cây dầu chính thức cho từng yêu cầu đủ điều kiện.
+          </p>
         } @else {
-          <label for="fuel-reason">Lý do từ chối</label>
+          <label hlmLabel id="fuel-confirm-description" for="fuel-reason">Lý do từ chối</label>
           <textarea
+            hlmTextarea
             id="fuel-reason"
             rows="3"
             required
@@ -273,10 +291,11 @@
           hlmBtn
           type="button"
           variant="outline"
+          autofocus
           [disabled]="actionBusy()"
           (click)="confirmation.set(null)"
         >
-          Huỷ
+          Hủy
         </button>
         <button
           hlmBtn
@@ -292,7 +311,7 @@
   }
   @if (result(); as bulkResult) {
     <dialog
-      appFuelDialog
+      hlmNativeDialog
       class="fuel-dialog confirm-dialog"
       aria-labelledby="fuel-result-title"
       (dismissed)="result.set(null)"

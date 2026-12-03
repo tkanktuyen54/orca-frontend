@@ -1,6 +1,6 @@
 .fuel-detail {
-  border-color: #e4e4e7;
-  background: #f9f9fb;
+  border-color: var(--border);
+  background: var(--muted);
 
   &.closing {
     animation: detail-slide-out 250ms ease-in forwards;
@@ -19,7 +19,7 @@
   justify-content: stretch;
   gap: 4px;
   padding: 16px 24px 12px;
-  background: #fff;
+  background: var(--card);
 }
 
 .detail-title-row {
@@ -30,7 +30,7 @@
   h2 {
     flex: 1;
     min-width: 0;
-    color: #27272a;
+    color: var(--foreground);
     font-size: 20px;
     line-height: 28px;
     letter-spacing: -0.4px;
@@ -48,29 +48,15 @@
 .detail-tool-group {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 4px;
   height: 32px;
-  padding: 0 8px;
-  border: 1px solid #e4e4e7;
+  padding: 0 4px;
+  border: 1px solid var(--border);
   border-radius: 8px;
 }
 
-.detail-tool {
-  display: grid;
-  place-items: center;
-  padding: 0;
-  border: 0;
-  border-radius: 4px;
-  background: none;
-
-  &[aria-pressed='true'] {
-    background: #f4f4f5;
-  }
-}
-
-.detail-close {
-  border-color: #e4e4e7;
-  border-radius: 8px;
+.detail-tool[aria-pressed='true'] {
+  background: var(--muted);
 }
 
 .detail-meta {
@@ -86,10 +72,10 @@
   align-items: center;
   gap: 6px;
   padding: 4px 8px;
-  border: 1px solid #c6e3cd;
+  border: 1px solid color-mix(in oklab, var(--primary) 35%, var(--border));
   border-radius: 4px;
-  background: #f2f8f3;
-  color: #00984a;
+  background: var(--accent);
+  color: var(--status-online);
   font-size: 10px;
   font-weight: 600;
   letter-spacing: -0.2px;
@@ -99,23 +85,17 @@
 .detail-divider {
   width: 1px;
   height: 15px;
-  background: #d4d4d8;
+  background: var(--input);
 }
 
 .detail-code {
-  color: #a1a1aa;
+  color: var(--muted-foreground);
   font-weight: 500;
   letter-spacing: -0.28px;
 }
 
 .detail-status {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  color: #71717a;
-  font-size: 12px;
-  font-weight: 500;
-  letter-spacing: -0.24px;
+  color: var(--muted-foreground);
 
   &::before {
     width: 8px;
@@ -129,11 +109,11 @@
     color: #39995f;
   }
   &[data-status='pendingApproval'] {
-    color: #235ec2;
+    color: var(--fuel-info);
   }
   &[data-status='rejected'],
   &[data-status='revoked'] {
-    color: #d60606;
+    color: var(--destructive);
   }
 }
 
@@ -146,30 +126,21 @@
   position: absolute;
   z-index: 2;
   top: calc(100% + 10px);
-  right: -8px;
+  right: -5px;
   display: grid;
   min-width: 160px;
   padding: 4px;
-  border: 1px solid #e4e4e7;
+  border: 1px solid var(--border);
   border-radius: 8px;
-  background: #fff;
+  background: var(--popover);
   box-shadow: 0 8px 24px rgb(9 9 11 / 12%);
 
   button {
-    display: flex;
-    align-items: center;
+    justify-content: flex-start;
     gap: 8px;
-    padding: 8px 10px;
-    border: 0;
-    border-radius: 6px;
-    background: none;
-    color: inherit;
-    font: inherit;
-    text-align: left;
 
-    &:hover,
     &:focus-visible {
-      background: #f4f4f5;
+      background: var(--muted);
     }
   }
 }
@@ -189,18 +160,18 @@
   gap: 6px;
   margin: 0;
   padding: 10px 12px;
-  border: 1px solid #f4c6c6;
+  border: 1px solid color-mix(in oklab, var(--destructive) 45%, var(--border));
   border-radius: 8px;
-  background: #f8e3e3;
-  color: #d60606;
+  background: color-mix(in oklab, var(--destructive) 10%, var(--card));
+  color: var(--destructive);
   font-weight: 500;
   letter-spacing: -0.28px;
   white-space: pre-line;
 
   &.warning {
-    border-color: #f6dfa4;
-    background: #fff8e6;
-    color: #805d00;
+    border-color: color-mix(in oklab, var(--fuel-warning) 35%, var(--border));
+    background: color-mix(in oklab, var(--fuel-warning) 12%, var(--card));
+    color: var(--fuel-warning);
   }
 
   p {
@@ -214,7 +185,7 @@
   gap: 12px;
   margin: 0;
   padding: 32px 16px;
-  color: #71717a;
+  color: var(--muted-foreground);
   text-align: center;
 }
 
@@ -222,8 +193,8 @@
   justify-content: space-between;
   flex-wrap: wrap;
   padding: 16px 24px;
-  border-color: #e4e4e7;
-  background: #fff;
+  border-color: var(--border);
+  background: var(--card);
 }
 
 .detail-actions {
@@ -241,23 +212,25 @@
   font-weight: 700;
 }
 
-.detail-footer .action-revoke {
-  border-color: #d4d4d8;
-  color: #52525b;
-}
-
 .detail-footer .action-reject {
-  border-color: #d60606;
-  background: #fff;
-  color: #d60606;
+  border-color: var(--destructive);
+  background: var(--card);
+  color: var(--destructive);
+
+  &:hover {
+    background: color-mix(in oklab, var(--destructive) 10%, var(--card));
+  }
+
+  &:focus-visible {
+    --tw-ring-color: color-mix(in oklab, var(--destructive) 35%, transparent);
+  }
 }
 
-.detail-footer .action-approve {
-  gap: 4px;
-  background: #2e7449;
-  color: #fff;
-  font-size: 12px;
-  line-height: 1.2;
+.action-reject-icon {
+  width: 20px;
+  height: 20px;
+  background: currentColor;
+  mask: url('../../../../../public/internal-fuel-stations/reject.svg') center / contain no-repeat;
 }
 
 .detail-confirm label {
@@ -266,7 +239,7 @@
 
 .danger,
 .detail-error {
-  color: #d60606;
+  color: var(--destructive);
   white-space: pre-line;
 }
 

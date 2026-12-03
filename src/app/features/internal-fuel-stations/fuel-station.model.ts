@@ -65,6 +65,7 @@ export interface RequestRow {
   version: number;
   createdById: number;
   createdByDisplayName: string;
+  createdByUsername?: string | null;
   createdAtUtc: string;
   updatedAtUtc: string;
   availableActions: RequestAction[];

@@ -166,6 +166,8 @@ describe('FuelStationDetailComponent', () => {
     expect(host.textContent).toContain('Đã kết nối');
     const footer = buttons(host.querySelector('.detail-footer')!).map((b) => b.textContent?.trim());
     expect(footer).toEqual(['Từ chối', 'Phê duyệt']);
+    expect(button('Từ chối').classList.contains('border-border')).toBe(true);
+    expect(host.querySelector('.detail-menu')).toBeNull();
   });
 
   it('shows the request code until approval assigns the official code', async () => {
@@ -278,6 +280,43 @@ describe('FuelStationDetailComponent', () => {
     expect(host.textContent).toContain('Yêu cầu không còn ở trạng thái cho phép thao tác này.');
   });
 
+  it('dismisses the more menu with Escape and hands edit to the editor', async () => {
+    await render(
+      { kind: 'request', id: 21 },
+      { ...pending, status: 'draft', availableActions: ['update', 'submit'] },
+    );
+    const trigger = host.querySelector<HTMLButtonElement>('[aria-label="Hành động khác"]')!;
+    const group = trigger.closest('.detail-tool-group')!;
+    expect(group.querySelector('[aria-label="Lịch sử hoạt động"]')).not.toBeNull();
+    expect(group.querySelector('[aria-label="Đóng"]')).toBeNull();
+
+    trigger.focus();
+    trigger.click();
+    await settle();
+    const menu = host.querySelector('[role="menu"]')!;
+    const editItem = button('Chỉnh sửa', menu);
+    expect(buttons(menu)).toEqual([editItem]);
+    expect(editItem.tabIndex).toBe(-1);
+    expect(trigger.tabIndex).toBe(-1);
+    expect(document.activeElement).toBe(editItem);
+    const escape = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
+    editItem.dispatchEvent(escape);
+    await settle();
+    expect(escape.defaultPrevented).toBe(true);
+    expect(document.activeElement).toBe(trigger);
+    expect(trigger.tabIndex).toBe(0);
+    expect(trigger.getAttribute('aria-expanded')).toBe('false');
+    expect(host.querySelector('[role="menu"]')).toBeNull();
+    expect(host.querySelector('dialog.fuel-detail')?.hasAttribute('open')).toBe(true);
+
+    trigger.click();
+    await settle();
+    button('Chỉnh sửa', host.querySelector('[role="menu"]')!).click();
+    await settle();
+    expect(edits).toEqual([{ kind: 'edit', id: 21, submit: undefined }]);
+    expect(trigger.getAttribute('aria-expanded')).toBe('false');
+  });
+
   it('deletes from the more menu with a confirmation', async () => {
     await render(
       { kind: 'request', id: 21 },
@@ -290,11 +329,17 @@ describe('FuelStationDetailComponent', () => {
     );
     expect(host.textContent).toContain('Lý do từ chối');
     expect(host.textContent).toContain('Sai địa chỉ');
-    host.querySelector<HTMLButtonElement>('[aria-label="Hành động khác"]')!.click();
+    const trigger = host.querySelector<HTMLButtonElement>('[aria-label="Hành động khác"]')!;
+    trigger.click();
     await settle();
+    expect(
+      buttons(host.querySelector('[role="menu"]')!).map((item) => item.textContent?.trim()),
+    ).toEqual(['Chỉnh sửa', 'Xoá']);
     button('Xoá').click();
     await settle();
     expect(confirmDialog().textContent).toContain('không thể khôi phục');
+    expect(button('Hủy', confirmDialog()).hasAttribute('autofocus')).toBe(true);
+    expect(document.activeElement).toBe(trigger);
     button('Xoá', confirmDialog()).click();
     const call = http.expectOne(creation + '/21');
     expect(call.request.method).toBe('DELETE');
@@ -315,6 +360,7 @@ describe('FuelStationDetailComponent', () => {
     expect(host.querySelector('.detail-code')?.textContent).toBe('#CD-DEMO-05');
     expect(host.textContent).toContain('Chưa hoạt động');
     expect(host.querySelector('.detail-footer')).toBeNull();
+    expect(host.querySelector('.detail-menu')).toBeNull();
     expect(host.textContent).toContain('Mất kết nối. Liên hệ');
 
     host.querySelector<HTMLButtonElement>('[aria-label="Lịch sử hoạt động"]')!.click();

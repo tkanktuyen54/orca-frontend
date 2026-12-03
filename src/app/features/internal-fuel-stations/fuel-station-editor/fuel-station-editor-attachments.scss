@@ -24,18 +24,18 @@
   font-weight: 600;
 }
 .warning {
-  background: #fef9e6;
+  background: color-mix(in oklab, var(--fuel-warning) 12%, var(--card));
   border-color: var(--po-border);
-  color: #795400;
+  color: var(--fuel-warning);
 }
 .success {
-  background: #eff8f1;
-  border-color: #b9ddc3;
-  color: #137139;
+  background: var(--accent);
+  border-color: color-mix(in oklab, var(--primary) 35%, var(--border));
+  color: var(--primary);
 }
 .failure {
-  background: #fff2f2;
-  border-color: #f2baba;
+  background: color-mix(in oklab, var(--destructive) 10%, var(--card));
+  border-color: color-mix(in oklab, var(--destructive) 45%, var(--border));
   color: var(--destructive);
 }
 .reading {
@@ -44,7 +44,7 @@
   gap: 3px 10px;
 }
 .reading dt {
-  color: #63636e;
+  color: var(--muted-foreground);
 }
 .reading dd {
   text-align: right;
@@ -58,10 +58,10 @@
   padding: 15px 8px 10px;
   border: 1px dashed var(--border);
   border-radius: 8px;
-  background: #f6f7f8;
+  background: var(--muted);
 }
 .drop-area.dragging {
-  background: #eff8f1;
+  background: var(--accent);
   border-color: var(--stage-green);
 }
 .drop-area strong {

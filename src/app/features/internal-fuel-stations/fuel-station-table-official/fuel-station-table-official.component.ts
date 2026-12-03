@@ -1,3 +1,9 @@
+import { HlmButtonImports } from '../../../components/button';
+import { HlmInput } from '../../../components/input/hlm-input';
+import { HlmNativeSelect } from '../../../components/native-select/hlm-native-select';
+import { HlmLabel } from '../../../components/label/hlm-label';
+import { HlmTableImports } from '../../../components/table/hlm-table';
+import { HlmBadge } from '../../../components/badge/hlm-badge';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -23,7 +29,15 @@ import {
 
 @Component({
   selector: 'app-fuel-station-table-official',
-  imports: [FormsModule],
+  imports: [
+    HlmButtonImports,
+    HlmInput,
+    HlmNativeSelect,
+    HlmLabel,
+    HlmTableImports,
+    HlmBadge,
+    FormsModule,
+  ],
   templateUrl: './fuel-station-table-official.component.html',
   styleUrl: '../fuel-station-table.scss',
   host: { class: 'block' },

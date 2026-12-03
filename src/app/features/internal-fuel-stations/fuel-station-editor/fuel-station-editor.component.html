@@ -1,5 +1,6 @@
 <dialog
-  appFuelDialog
+  hlmNativeDialog
+  variant="sheet"
   class="fuel-dialog fuel-drawer fuel-editor"
   aria-labelledby="fuel-editor-title"
   [attr.aria-busy]="operation() !== null"
@@ -99,8 +100,11 @@
 
               <div class="basic-details">
                 <div class="field">
-                  <label for="fuel-editor-name">Tên cây dầu <span class="required">*</span></label>
+                  <label hlmLabel for="fuel-editor-name"
+                    >Tên cây dầu <span class="required">*</span></label
+                  >
                   <input
+                    hlmInput
                     id="fuel-editor-name"
                     name="name"
                     type="text"
@@ -109,7 +113,7 @@
                     placeholder="Nhập tên cây dầu"
                     [ngModel]="form().name"
                     (ngModelChange)="set('name', $event)"
-                    [attr.aria-invalid]="!!errors().name?.length"
+                    [forceInvalid]="!!errors().name?.length"
                     [attr.aria-describedby]="
                       errors().name?.length ? 'fuel-editor-name-error' : null
                     "
@@ -117,17 +121,18 @@
                   <ng-container *ngTemplateOutlet="fieldError; context: { $implicit: 'name' }" />
                 </div>
                 <div class="field">
-                  <label for="fuel-editor-representative"
+                  <label hlmLabel for="fuel-editor-representative"
                     >Người đại diện <span class="required">*</span></label
                   >
                   <select
+                    hlmNativeSelect
                     id="fuel-editor-representative"
                     name="representative"
                     required
                     [class.placeholder]="form().representative === null"
                     [ngModel]="form().representative"
                     (ngModelChange)="set('representative', $event)"
-                    [attr.aria-invalid]="!!errors().representative?.length"
+                    [forceInvalid]="!!errors().representative?.length"
                     [attr.aria-describedby]="
                       errors().representative?.length ? 'fuel-editor-representative-error' : null
                     "
@@ -144,8 +149,11 @@
                   />
                 </div>
                 <div class="field">
-                  <label for="fuel-editor-address">Địa chỉ <span class="required">*</span></label>
+                  <label hlmLabel for="fuel-editor-address"
+                    >Địa chỉ <span class="required">*</span></label
+                  >
                   <input
+                    hlmInput
                     id="fuel-editor-address"
                     name="address"
                     type="text"
@@ -153,7 +161,7 @@
                     placeholder="Nhập địa chỉ"
                     [ngModel]="form().address"
                     (ngModelChange)="set('address', $event)"
-                    [attr.aria-invalid]="!!errors().address?.length"
+                    [forceInvalid]="!!errors().address?.length"
                     [attr.aria-describedby]="
                       errors().address?.length ? 'fuel-editor-address-error' : null
                     "
@@ -164,8 +172,9 @@
             </div>
 
             <div class="field">
-              <label for="fuel-editor-note">Ghi chú</label>
+              <label hlmLabel for="fuel-editor-note">Ghi chú</label>
               <textarea
+                hlmTextarea
                 id="fuel-editor-note"
                 name="note"
                 rows="4"
@@ -173,7 +182,7 @@
                 placeholder="Nhập thông tin ghi chú..."
                 [ngModel]="form().note"
                 (ngModelChange)="set('note', $event)"
-                [attr.aria-invalid]="!!errors().note?.length"
+                [forceInvalid]="!!errors().note?.length"
                 [attr.aria-describedby]="errors().note?.length ? 'fuel-editor-note-error' : null"
               ></textarea>
               <ng-container *ngTemplateOutlet="fieldError; context: { $implicit: 'note' }" />
@@ -205,9 +214,12 @@
               </div>
             </div>
             <div class="field">
-              <label for="fuel-editor-sensor">Sensor Igas <span class="required">*</span></label>
+              <label hlmLabel for="fuel-editor-sensor"
+                >Sensor Igas <span class="required">*</span></label
+              >
               <div class="sensor-controls">
                 <select
+                  hlmNativeSelect
                   id="fuel-editor-sensor"
                   name="sensor"
                   required
@@ -215,7 +227,7 @@
                   [ngModel]="form().sensor"
                   (ngModelChange)="set('sensor', $event)"
                   [disabled]="loadingSensors() || operation() !== null"
-                  [attr.aria-invalid]="!!errors().sensor?.length"
+                  [forceInvalid]="!!errors().sensor?.length"
                   [attr.aria-describedby]="
                     errors().sensor?.length ? 'fuel-editor-sensor-error' : 'fuel-editor-sensor-help'
                   "
@@ -240,7 +252,7 @@
                   {{
                     operation() === 'sensor'
                       ? 'Đang kiểm tra…'
-                      : reading() || errors().sensor
+                      : sensorCheckFailed()
                         ? 'Thử lại'
                         : 'Kiểm tra kết nối'
                   }}
@@ -432,7 +444,7 @@
 
             @if (previewOpen() && curve(); as preview) {
               <div class="barem-preview">
-                <table>
+                <table hlmTable>
                   <caption>
                     Bảng quy đổi Barem ·
                     {{
@@ -440,17 +452,17 @@
                     }}
                     điểm
                   </caption>
-                  <thead>
-                    <tr>
-                      <th scope="col">Chiều cao H (cm)</th>
-                      <th scope="col">Dung tích (L)</th>
+                  <thead hlmTHead>
+                    <tr hlmTr>
+                      <th hlmTh scope="col">Chiều cao H (cm)</th>
+                      <th hlmTh scope="col">Dung tích (L)</th>
                     </tr>
                   </thead>
-                  <tbody>
+                  <tbody hlmTBody>
                     @for (point of previewPoints(); track point.sortOrder) {
-                      <tr>
-                        <td>{{ point.heightCm | number }}</td>
-                        <td>{{ point.volumeLiters | number }}</td>
+                      <tr hlmTr>
+                        <td hlmTd>{{ point.heightCm | number }}</td>
+                        <td hlmTd>{{ point.volumeLiters | number }}</td>
                       </tr>
                     }
                   </tbody>
@@ -501,11 +513,12 @@
             <div class="capacity-fields">
               <div class="capacity-values">
                 <div class="field">
-                  <label for="fuel-editor-capacity"
+                  <label hlmLabel for="fuel-editor-capacity"
                     >Dung tích tối đa (L) <span class="required">*</span></label
                   >
                   <div class="with-unit">
                     <input
+                      hlmInput
                       id="fuel-editor-capacity"
                       name="capacity"
                       type="number"
@@ -515,7 +528,7 @@
                       placeholder="VD: 5,000"
                       [ngModel]="form().capacity"
                       (ngModelChange)="set('capacity', $event)"
-                      [attr.aria-invalid]="!!errors().capacity?.length"
+                      [forceInvalid]="!!errors().capacity?.length"
                       [attr.aria-describedby]="
                         errors().capacity?.length
                           ? 'fuel-editor-capacity-error'
@@ -533,15 +546,16 @@
                 </div>
 
                 <div class="field current-volume">
-                  <label for="fuel-editor-currentVolume" class="metric-label"
+                  <label hlmLabel for="fuel-editor-currentVolume" class="metric-label"
                     >Lượng dầu hiện tại (L) <span class="required">*</span></label
                   >
                   <div class="with-unit">
                     <input
+                      hlmInput
                       id="fuel-editor-currentVolume"
                       readonly
                       [value]="currentVolume() === null ? '—' : (currentVolume() | number)"
-                      [attr.aria-invalid]="!!errors().currentVolume?.length"
+                      [forceInvalid]="!!errors().currentVolume?.length"
                       [attr.aria-describedby]="
                         errors().currentVolume?.length ? 'fuel-editor-currentVolume-error' : null
                       "
@@ -562,7 +576,7 @@
                 </div>
 
                 <div class="field pump-threshold">
-                  <label for="fuel-editor-threshold" class="metric-label"
+                  <label hlmLabel for="fuel-editor-threshold" class="metric-label"
                     >Ngưỡng bơm tối thiểu <span class="required">*</span></label
                   >
                   <div
@@ -593,6 +607,7 @@
                   </div>
                   <div class="with-unit">
                     <input
+                      hlmInput
                       id="fuel-editor-threshold"
                       name="threshold"
                       type="number"
@@ -602,7 +617,7 @@
                       [placeholder]="form().thresholdMode === 'liters' ? 'VD: 5,000' : 'VD: 25'"
                       [ngModel]="form().threshold"
                       (ngModelChange)="set('threshold', $event)"
-                      [attr.aria-invalid]="!!errors().threshold?.length"
+                      [forceInvalid]="!!errors().threshold?.length"
                       [attr.aria-describedby]="
                         errors().threshold?.length ? 'fuel-editor-threshold-error' : null
                       "
@@ -805,9 +820,10 @@
 
 <ng-template #poField let-field="field" let-label="label" let-unit="unit" let-example="example">
   <div class="field">
-    <label [for]="'fuel-editor-' + field">{{ label }}</label>
+    <label hlmLabel [for]="'fuel-editor-' + field">{{ label }}</label>
     <div class="with-unit">
       <input
+        hlmInput
         [id]="'fuel-editor-' + field"
         [name]="field"
         type="number"
@@ -817,7 +833,7 @@
         [placeholder]="example"
         [ngModel]="poValue(field)"
         (ngModelChange)="set(field, $event)"
-        [attr.aria-invalid]="!!fieldIssues(field)?.length"
+        [forceInvalid]="!!fieldIssues(field)?.length"
         [attr.aria-describedby]="
           fieldIssues(field)?.length ? 'fuel-editor-' + field + '-error' : null
         "

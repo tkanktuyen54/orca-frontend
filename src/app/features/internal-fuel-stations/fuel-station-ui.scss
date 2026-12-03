@@ -1,107 +1,19 @@
 .fuel-dialog {
-  --primary: var(--fuel-primary, #2e7449);
-  --primary-foreground: #fff;
-  --background: #fff;
-  --foreground: #27272a;
-  --border: #e4e4e7;
-  --card: #fff;
-  --muted: #f4f4f5;
-  --muted-foreground: #71717a;
-  --ring: var(--primary);
-  --destructive: #d60606;
-  --radius: 8px;
-
-  position: fixed;
-  inset: 0;
-  width: min(480px, calc(100vw - 32px));
-  max-width: 100%;
-  max-height: calc(100dvh - 32px);
-  margin: auto;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--background);
-  color: var(--foreground);
-  color-scheme: light;
-  font: 14px/1.4 var(--fuel-font, 'Inter', 'Geist Variable', sans-serif);
-
-  &::backdrop {
-    background: rgb(9 9 11 / 38%);
-  }
-
-  &[open] {
-    display: flex;
-    flex-direction: column;
-  }
-
-  > header,
-  > footer {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 16px 24px;
-    border-color: var(--border);
-  }
-
-  > header {
-    border-bottom: 1px solid var(--border);
-  }
-
-  > footer {
-    justify-content: flex-end;
-    border-top: 1px solid var(--border);
-  }
-
-  h2 {
-    margin: 0;
-    font-size: 20px;
-    font-weight: 700;
-    line-height: 1.4;
-  }
-
-  .fuel-dialog-body {
-    display: grid;
-    gap: 12px;
-    overflow: auto;
-    padding: 20px 24px;
-  }
-
-  textarea {
-    min-width: 0;
-    padding: 8px 12px;
-    border: 1px solid var(--border);
-    border-radius: 6px;
-  }
+  font-family: 'Inter Variable', 'Geist Variable', system-ui, sans-serif;
 }
 
 .fuel-drawer {
-  --drawer-width: 600px;
-
-  inset: 0 0 0 auto;
-  width: min(var(--drawer-width), 100vw);
-  max-height: 100dvh;
-  height: 100dvh;
-  margin: 0;
-  border: 0;
-  border-left: 1px solid var(--border);
-  border-radius: 0;
-
-  &[open] {
-    animation: fuel-slide-in 300ms ease-out;
-  }
+  --sheet-width: 600px;
 }
 
-@keyframes fuel-slide-in {
-  from {
-    transform: translateX(100%);
-  }
-  to {
-    transform: translateX(0);
-  }
+.fuel-dialog-body {
+  display: grid;
+  gap: 12px;
+  min-height: 0;
+  overflow: auto;
+  padding: 0 16px 16px;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .fuel-drawer[open] {
-    animation: none;
-  }
+.fuel-dialog-body > textarea {
+  resize: vertical;
 }

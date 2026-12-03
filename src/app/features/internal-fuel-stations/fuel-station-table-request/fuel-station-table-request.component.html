@@ -1,34 +1,41 @@
-<table class="fuel-table request-table">
-  <thead>
-    <tr>
+<table hlmTable class="fuel-table request-table">
+  <thead hlmTHead>
+    <tr hlmTr>
       @if (selection().permitted) {
-        <th scope="col" class="selection-cell">
-          <input
-            type="checkbox"
+        <th hlmTh scope="col" class="selection-cell">
+          <hlm-checkbox
             aria-label="Chọn tất cả yêu cầu đủ điều kiện"
             [checked]="selection().checked"
             [indeterminate]="selection().indeterminate"
             [disabled]="selection().disabled"
-            (change)="allSelected.emit($any($event.target).checked)"
+            (checkedChange)="allSelected.emit($event)"
           />
         </th>
       }
       @for (column of requestColumns; track column.key) {
         @if (visible(column.key)) {
-          <th scope="col" [attr.data-column]="column.key">{{ column.title }}</th>
+          <th hlmTh scope="col" [attr.data-column]="column.key">
+            <span class="column-head">
+              <span>{{ column.title }}</span>
+              @if (column.key !== 'actions') {
+                <img src="internal-fuel-stations/column-caret.svg" alt="" />
+              }
+            </span>
+          </th>
         }
       }
     </tr>
-    <tr class="column-filters">
+    <tr hlmTr class="column-filters">
       @if (selection().permitted) {
-        <td></td>
+        <td hlmTd></td>
       }
       @for (column of requestColumns; track column.key) {
         @if (visible(column.key)) {
-          <td [attr.data-column]="column.key">
+          <td hlmTd [attr.data-column]="column.key">
             @switch (column.key) {
               @case ('code') {
                 <input
+                  hlmInput
                   aria-label="Mã yêu cầu"
                   placeholder="Chọn mã"
                   [ngModel]="search()"
@@ -37,6 +44,7 @@
               }
               @case ('name') {
                 <input
+                  hlmInput
                   aria-label="Tên cây dầu yêu cầu"
                   placeholder="Chọn cây dầu"
                   [ngModel]="search()"
@@ -45,6 +53,7 @@
               }
               @case ('status') {
                 <select
+                  hlmNativeSelect
                   aria-label="Trạng thái yêu cầu"
                   [ngModel]="filters().status ?? ''"
                   (ngModelChange)="changeFilter('status', $event)"
@@ -58,6 +67,7 @@
               }
               @case ('creator') {
                 <select
+                  hlmNativeSelect
                   aria-label="Người tạo yêu cầu"
                   [ngModel]="filters().createdById ?? undefined"
                   (ngModelChange)="changeFilter('createdById', $event)"
@@ -88,12 +98,13 @@
       }
     </tr>
   </thead>
-  <tbody>
+  <tbody hlmTBody>
     @for (item of requestDisplay(); track item.row.id) {
       @let row = item.row;
       @if (item.heading) {
-        <tr class="group-row">
+        <tr hlmTr class="group-row">
           <th
+            hlmTh
             [attr.colspan]="visibleColumns().length + (selection().permitted ? 1 : 0)"
             scope="rowgroup"
           >
@@ -102,33 +113,36 @@
         </tr>
       }
       <tr
+        hlmTr
         class="record-row"
-        [class.selected]="selection().ids.has(row.id)"
+        [attr.data-state]="selection().ids.has(row.id) ? 'selected' : null"
         (click)="detailRequested.emit(row.id)"
       >
         @if (selection().permitted) {
           <td
+            hlmTd
             class="selection-cell"
             (click)="$event.stopPropagation()"
             [title]="eligible(row) ? '' : 'Bản ghi này không có hành động bulk'"
           >
-            <input
-              type="checkbox"
-              [attr.aria-label]="'Chọn yêu cầu ' + row.code"
+            <hlm-checkbox
+              [aria-label]="'Chọn yêu cầu ' + row.code"
               [checked]="selection().ids.has(row.id)"
               [disabled]="!eligible(row) || selection().busy"
-              (change)="rowSelected.emit({ row, checked: $any($event.target).checked })"
+              (checkedChange)="rowSelected.emit({ row, checked: $event })"
             />
           </td>
         }
         @if (visible('code')) {
-          <td>
+          <td hlmTd data-column="code">
             <strong>{{ row.code }}</strong>
           </td>
         }
-        <td data-column="name">
+        <td hlmTd data-column="name">
           <button
-            class="station-cell"
+            hlmBtn
+            variant="ghost"
+            class="station-cell px-0"
             type="button"
             (click)="$event.stopPropagation(); detailRequested.emit(row.id)"
           >
@@ -139,50 +153,95 @@
           </button>
         </td>
         @if (visible('status')) {
-          <td>
-            <span class="fuel-status" [attr.data-status]="row.status">{{
-              requestLabels[row.status]
-            }}</span>
-          </td>
-        }
-        @if (visible('creator')) {
-          <td>
-            <span class="person-cell"
-              ><span class="initials">{{ initials(row.createdByDisplayName) }}</span
-              ><span>{{ row.createdByDisplayName }}</span></span
+          <td hlmTd>
+            <span
+              hlmBadge
+              variant="secondary"
+              class="fuel-status"
+              [attr.data-status]="row.status"
+              >{{ requestLabels[row.status] }}</span
             >
           </td>
         }
+        @if (visible('creator')) {
+          <td hlmTd>
+            <span class="person-cell">
+              <span class="initials">{{ initials(row.createdByDisplayName) }}</span>
+              <span>
+                {{ row.createdByDisplayName }}
+                @if (row.createdByUsername; as username) {
+                  <small>{{ username }}</small>
+                }
+              </span>
+            </span>
+          </td>
+        }
         @if (visible('createdAt')) {
-          <td>
+          <td hlmTd>
             <time [attr.datetime]="row.createdAtUtc">{{ localDate(row.createdAtUtc) }}</time>
           </td>
         }
-        <td class="row-actions">
-          @for (action of row.availableActions; track action) {
-            @if (action !== 'submit' || !row.availableActions.includes('update')) {
-              <button
-                hlmBtn
-                type="button"
-                size="icon-xs"
-                variant="secondary"
-                [attr.data-action]="action"
-                [attr.aria-label]="actions[action]"
-                [title]="actions[action]"
-                (click)="$event.stopPropagation(); actionRequested.emit({ id: row.id, action })"
+        <td hlmTd data-column="actions" class="row-actions">
+          @for (action of item.primaryActions; track action) {
+            <button
+              hlmBtn
+              type="button"
+              size="icon-xs"
+              [variant]="action === 'reject' || action === 'delete' ? 'destructive' : 'outline'"
+              [attr.data-action]="action"
+              [attr.aria-label]="actions[action]"
+              [title]="actions[action]"
+              (click)="$event.stopPropagation(); actionRequested.emit({ id: row.id, action })"
+            >
+              <img [src]="'internal-fuel-stations/' + actionIcons[action] + '.svg'" alt="" />
+            </button>
+          }
+          @if (item.menuActions.length) {
+            <button
+              hlmBtn
+              type="button"
+              size="icon-xs"
+              variant="outline"
+              [attr.aria-label]="'Thao tác khác cho yêu cầu ' + row.code"
+              title="Thao tác khác"
+              [cdkMenuTriggerFor]="rowMenu"
+              [cdkMenuPosition]="menuPositions"
+              (click)="$event.stopPropagation()"
+            >
+              <img src="internal-fuel-stations/more.svg" alt="" />
+            </button>
+            <ng-template #rowMenu>
+              <div
+                cdkMenu
+                class="row-action-menu"
+                [attr.aria-label]="'Thao tác yêu cầu ' + row.code"
               >
-                <img [src]="'internal-fuel-stations/' + actionIcons[action] + '.svg'" alt="" />
-              </button>
-            }
-          } @empty {
+                @for (action of item.menuActions; track action) {
+                  <button
+                    cdkMenuItem
+                    hlmBtn
+                    type="button"
+                    variant="ghost"
+                    [attr.data-action]="action"
+                    [class.danger]="action === 'delete'"
+                    (cdkMenuItemTriggered)="actionRequested.emit({ id: row.id, action })"
+                  >
+                    <img [src]="'internal-fuel-stations/' + actionIcons[action] + '.svg'" alt="" />
+                    {{ actions[action] }}
+                  </button>
+                }
+              </div>
+            </ng-template>
+          } @else if (!item.primaryActions.length) {
             <span aria-label="Không có hành động">—</span>
           }
         </td>
       </tr>
     } @empty {
       @if (showEmpty()) {
-        <tr>
+        <tr hlmTr>
           <td
+            hlmTd
             class="empty-row"
             [attr.colspan]="visibleColumns().length + (selection().permitted ? 1 : 0)"
           >

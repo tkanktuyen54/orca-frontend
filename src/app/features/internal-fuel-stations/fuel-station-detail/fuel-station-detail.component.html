@@ -1,10 +1,12 @@
 <dialog
-  appFuelDialog
+  hlmNativeDialog
+  variant="sheet"
   class="fuel-dialog fuel-drawer fuel-detail"
   [class.closing]="closing()"
   aria-labelledby="fuel-detail-title"
   [attr.aria-busy]="loading()"
   (dismissed)="close()"
+  (pointerdown)="closeMenuOutside($event.target)"
 >
   <header class="detail-header">
     <div class="detail-title-row">
@@ -19,6 +21,9 @@
             @if (historyId() !== null) {
               <button
                 type="button"
+                hlmBtn
+                variant="ghost"
+                size="icon-xs"
                 class="detail-tool"
                 [attr.aria-label]="view() === 'history' ? 'Quay lại chi tiết' : 'Lịch sử hoạt động'"
                 [attr.aria-pressed]="view() === 'history'"
@@ -28,23 +33,44 @@
               </button>
             }
             @if (menuActions().length) {
-              <div class="detail-menu">
+              <div
+                #menuRegion
+                class="detail-menu"
+                (focusout)="closeMenuOutside($event.relatedTarget)"
+                (keydown.escape)="closeMenuOnEscape($event)"
+              >
                 <button
+                  #menuTrigger
+                  id="fuel-detail-menu-trigger"
                   type="button"
                   class="detail-tool"
+                  [class]="menuTriggerClasses"
                   aria-label="Hành động khác"
                   aria-haspopup="menu"
+                  [attr.tabindex]="menuOpen() ? -1 : null"
                   [attr.aria-expanded]="menuOpen()"
-                  (click)="menuOpen.set(!menuOpen())"
+                  [attr.aria-controls]="menuOpen() ? 'fuel-detail-menu' : null"
+                  (click)="menuOpen() ? closeMenu(true) : openMenu()"
+                  (keydown.arrowdown)="$event.preventDefault(); openMenu()"
+                  (keydown.arrowup)="$event.preventDefault(); openMenu(true)"
                 >
                   <img src="internal-fuel-stations/detail-more.svg" alt="" />
                 </button>
                 @if (menuOpen()) {
-                  <div class="detail-menu-list" role="menu">
+                  <div
+                    id="fuel-detail-menu"
+                    class="detail-menu-list"
+                    role="menu"
+                    aria-labelledby="fuel-detail-menu-trigger"
+                    (keydown)="onMenuKeydown($event)"
+                  >
                     @for (action of menuActions(); track action) {
                       <button
+                        #menuItem
                         type="button"
+                        [class]="menuItemClasses"
                         role="menuitem"
+                        tabindex="-1"
                         [class.danger]="action === 'delete'"
                         (click)="action === 'delete' ? confirm('delete') : openEdit(action)"
                       >
@@ -81,7 +107,9 @@
         <span class="detail-code">{{ code() }}</span>
         @if (status(); as state) {
           <span class="detail-divider" aria-hidden="true"></span>
-          <span class="detail-status" [attr.data-status]="state.key">{{ state.label }}</span>
+          <span hlmBadge variant="secondary" class="detail-status" [attr.data-status]="state.key">{{
+            state.label
+          }}</span>
         }
       </div>
     }
@@ -238,7 +266,9 @@
                 <span class="file-name">{{ barem.sourceFileName }}</span>
                 <button
                   type="button"
-                  class="file-download"
+                  hlmBtn
+                  variant="ghost"
+                  size="icon-sm"
                   aria-label="Tải file barem"
                   [disabled]="downloadBusy()"
                   (click)="downloadBarem()"
@@ -318,7 +348,7 @@
             type="button"
             variant="outline"
             class="action-revoke"
-            (click)="confirm('revoke')"
+            (click)="confirm('revoke', $event.currentTarget)"
           >
             <img src="internal-fuel-stations/detail-recall.svg" alt="" />{{ actionLabels.revoke }}
           </button>
@@ -348,13 +378,18 @@
             type="button"
             variant="outline"
             class="action-reject"
-            (click)="confirm('reject')"
+            (click)="confirm('reject', $event.currentTarget)"
           >
-            <img src="internal-fuel-stations/reject.svg" alt="" />{{ actionLabels.reject }}
+            <span class="action-reject-icon" aria-hidden="true"></span>{{ actionLabels.reject }}
           </button>
         }
         @if (transitions().includes('approve')) {
-          <button hlmBtn type="button" class="action-approve" (click)="confirm('approve')">
+          <button
+            hlmBtn
+            type="button"
+            class="action-approve"
+            (click)="confirm('approve', $event.currentTarget)"
+          >
             <img src="internal-fuel-stations/detail-approve.svg" alt="" />{{ actionLabels.approve }}
           </button>
         }
@@ -365,7 +400,8 @@
 
 @if (confirmation(); as action) {
   <dialog
-    appFuelDialog
+    hlmNativeDialog
+    variant="alert-dialog"
     class="fuel-dialog detail-confirm"
     aria-labelledby="fuel-detail-confirm-title"
     aria-describedby="fuel-detail-confirm-text"
@@ -395,13 +431,14 @@
         }
       </p>
       @if (action === 'reject') {
-        <label for="fuel-detail-reason">Lý do từ chối <span class="danger">*</span></label>
+        <label hlmLabel for="fuel-detail-reason">Lý do từ chối <span class="danger">*</span></label>
         <textarea
+          hlmTextarea
           id="fuel-detail-reason"
           rows="3"
           maxlength="1000"
           required
-          [attr.aria-invalid]="!!actionError() && !reason().trim()"
+          [forceInvalid]="!!actionError() && !reason().trim()"
           [ngModel]="reason()"
           (ngModelChange)="reason.set($event)"
         ></textarea>
@@ -415,10 +452,11 @@
         hlmBtn
         type="button"
         variant="outline"
+        autofocus
         [disabled]="actionBusy()"
         (click)="dismissConfirmation()"
       >
-        Huỷ
+        Hủy
       </button>
       @if (conflict()) {
         <button hlmBtn type="button" (click)="reloadAfterConflict()">Tải lại</button>

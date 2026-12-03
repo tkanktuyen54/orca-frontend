@@ -1,3 +1,9 @@
+import { HlmInput } from '../../../components/input/hlm-input';
+import { HlmNativeSelect } from '../../../components/native-select/hlm-native-select';
+import { HlmLabel } from '../../../components/label/hlm-label';
+import { HlmTextarea } from '../../../components/textarea/hlm-textarea';
+import { HlmTableImports } from '../../../components/table/hlm-table';
+import { HlmNativeDialog } from '../../../components/dialog/hlm-native-dialog';
 import { DecimalPipe, NgTemplateOutlet } from '@angular/common';
 import {
   afterNextRender,
@@ -18,7 +24,6 @@ import { FormsModule } from '@angular/forms';
 import { firstValueFrom, Observable } from 'rxjs';
 import { HlmButtonImports } from '../../../components/button';
 import { downloadFuelFile, FuelStationApi } from '../fuel-station-api.service';
-import { FuelStationDialog } from '../fuel-station-dialog.directive';
 import { EditorErrors, EditorField, editorError } from './fuel-station-editor-errors';
 import { fuelMessage } from '../fuel-station-errors';
 import {
@@ -93,7 +98,18 @@ const previewPageSize = 10;
 
 @Component({
   selector: 'app-fuel-station-editor',
-  imports: [FormsModule, DecimalPipe, NgTemplateOutlet, FuelStationDialog, HlmButtonImports],
+  imports: [
+    HlmInput,
+    HlmNativeSelect,
+    HlmLabel,
+    HlmTextarea,
+    HlmTableImports,
+    HlmNativeDialog,
+    FormsModule,
+    DecimalPipe,
+    NgTemplateOutlet,
+    HlmButtonImports,
+  ],
   templateUrl: './fuel-station-editor.component.html',
   styleUrls: [
     '../fuel-station-ui.scss',
@@ -125,6 +141,7 @@ export class FuelStationEditorComponent implements OnInit {
   protected readonly sensorOptionsError = signal('');
   protected readonly loadingSensors = signal(false);
   protected readonly reading = signal<CheckResult | null>(null);
+  protected readonly sensorCheckFailed = signal(false);
   protected readonly imageFileId = signal<number | null>(null);
   protected readonly imageUrl = signal('');
   protected readonly barem = signal<BaremAttachment | null>(null);
@@ -213,6 +230,7 @@ export class FuelStationEditorComponent implements OnInit {
     this.clearErrors(field === 'thresholdMode' ? 'threshold' : field);
     if (field === 'sensor') {
       this.reading.set(null);
+      this.sensorCheckFailed.set(false);
       this.clearVolume();
       this.clearErrors('barem', 'currentVolume');
     }
@@ -275,6 +293,7 @@ export class FuelStationEditorComponent implements OnInit {
       );
       this.curve.set(null);
       this.reading.set(null);
+      this.sensorCheckFailed.set(false);
 
       const image = this.restoreImage();
       const sensor = this.form().sensor;
@@ -549,11 +568,14 @@ export class FuelStationEditorComponent implements OnInit {
   private async refreshSensor(key: string): Promise<void> {
     this.clearErrors('sensor', 'barem', 'currentVolume');
     this.reading.set(null);
+    this.sensorCheckFailed.set(false);
     this.clearVolume();
     try {
       const reading = await this.result(this.api.checkSensor(key));
       this.reading.set(reading);
+      this.sensorCheckFailed.set(Boolean(this.readingError(reading)));
     } catch (error) {
+      this.sensorCheckFailed.set(true);
       await this.showError(error, 'sensor');
       return;
     }

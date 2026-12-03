@@ -1,9 +1,14 @@
+.request-table [data-column='code'] {
+  min-width: 112px;
+}
 .request-table [data-column='name'] {
   min-width: 190px;
 }
-.request-table [data-column='actions'],
-.request-table .row-actions {
-  min-width: 116px;
+.request-table [data-column='creator'] {
+  min-width: 205px;
+}
+.request-table [data-column='actions'] {
+  min-width: 120px;
 }
 
 .column-filters .date-filter {
@@ -12,31 +17,50 @@
   color: var(--muted-foreground);
   font-size: 12px;
 }
-.selection-cell {
+.request-table .selection-cell {
   width: 1%;
-}
-input[type='checkbox'] {
-  accent-color: var(--primary);
+  padding-inline-end: 0;
 }
 
 .row-actions {
   white-space: nowrap;
 }
-.fuel-table .row-actions {
-  text-align: right;
-}
 .row-actions button + button {
   margin-inline-start: 6px;
 }
-.row-actions button[data-action='approve'] {
-  background: #f1f7f3;
-  border-color: #e3f0e6;
+
+.row-action-menu {
+  display: grid;
+  min-width: 128px;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--popover);
+  color: var(--popover-foreground);
+  box-shadow: 0 6px 20px rgb(39 39 42 / 15%);
+
+  button {
+    justify-content: flex-start;
+    white-space: nowrap;
+  }
 }
-.row-actions button[data-action='reject'] {
-  background: #fff0f0;
-  border-color: #ffe0e0;
-}
-.row-actions button[data-action='revoke'] {
-  background: #fffce6;
-  border-color: #fff8cc;
+
+@media (min-width: 1200px) {
+  .request-table thead th {
+    &[data-column='code'] {
+      width: 16%;
+    }
+    &[data-column='name'] {
+      width: 21%;
+    }
+    &[data-column='status'] {
+      width: 13.5%;
+    }
+    &[data-column='creator'] {
+      width: 18.5%;
+    }
+    &[data-column='actions'] {
+      width: 12%;
+    }
+  }
 }

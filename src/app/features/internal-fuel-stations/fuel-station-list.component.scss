@@ -1,25 +1,25 @@
 .fuel-list {
   margin: 16px;
-  border: 1px solid #f0f0f2;
+  border: 1px solid var(--border);
   border-radius: 12px;
   background: var(--background);
 }
 
 .fuel-table-scroll {
-  overflow-x: auto;
+  overflow: auto;
+  isolation: isolate;
 }
 
-.pagination select {
-  display: block;
-  width: 100%;
-  min-width: 0;
-  height: 32px;
-  padding: 0 10px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--background);
-  color: var(--foreground);
-  font-size: 13px;
+@media (min-width: 761px) and (min-height: 480px) {
+  .fuel-list {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+
+    > :not(.fuel-table-scroll) {
+      flex: none;
+    }
+  }
 }
 
 .pagination {
@@ -29,11 +29,10 @@
   justify-content: space-between;
   gap: 12px;
   padding: 24px 16px 16px;
-  color: #52525b;
+  color: var(--muted-foreground);
   font-size: 12px;
 
-  label,
-  nav {
+  label {
     display: flex;
     align-items: center;
     gap: 8px;
@@ -41,13 +40,6 @@
   select {
     appearance: none;
     width: auto;
-    height: 28px;
-    padding-inline-end: 32px;
-    background: var(--background) url('/internal-fuel-stations/caret-down.svg') no-repeat right 10px
-      center;
-  }
-  button {
-    font-size: 12px;
   }
 }
 
@@ -94,7 +86,7 @@
 }
 
 .danger {
-  color: #c81010;
+  color: var(--destructive);
 }
 @media (max-width: 760px) {
   .fuel-app,

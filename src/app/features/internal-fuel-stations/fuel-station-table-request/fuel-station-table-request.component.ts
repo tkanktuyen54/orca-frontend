@@ -1,3 +1,10 @@
+import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
+import { ConnectedPosition } from '@angular/cdk/overlay';
+import { HlmInput } from '../../../components/input/hlm-input';
+import { HlmNativeSelect } from '../../../components/native-select/hlm-native-select';
+import { HlmTableImports } from '../../../components/table/hlm-table';
+import { HlmCheckbox } from '../../../components/checkbox/hlm-checkbox';
+import { HlmBadge } from '../../../components/badge/hlm-badge';
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { HlmButtonImports } from '../../../components/button';
@@ -13,9 +20,22 @@ import {
   RequestRow,
 } from '../fuel-station.model';
 
+const rowActionOrder = ['reject', 'approve', 'update', 'submit', 'revoke', 'delete'] as const;
+
 @Component({
   selector: 'app-fuel-station-table-request',
-  imports: [FormsModule, HlmButtonImports],
+  imports: [
+    CdkMenu,
+    CdkMenuItem,
+    CdkMenuTrigger,
+    HlmInput,
+    HlmNativeSelect,
+    HlmTableImports,
+    HlmCheckbox,
+    HlmBadge,
+    FormsModule,
+    HlmButtonImports,
+  ],
   templateUrl: './fuel-station-table-request.component.html',
   styleUrls: ['../fuel-station-table.scss', './fuel-station-table-request.component.scss'],
   host: { class: 'block' },
@@ -41,6 +61,10 @@ export class FuelStationTableRequestComponent {
   protected readonly requestColumns = REQUEST_COLUMNS;
   protected readonly requestLabels = REQUEST_LABELS;
   protected readonly actions = ACTION_LABELS;
+  protected readonly menuPositions: ConnectedPosition[] = [
+    { originX: 'end', originY: 'bottom', overlayX: 'end', overlayY: 'top', offsetY: 4 },
+    { originX: 'end', originY: 'top', overlayX: 'end', overlayY: 'bottom', offsetY: -4 },
+  ];
   protected readonly actionIcons: Record<RequestAction, string> = {
     update: 'edit',
     submit: 'plus',
@@ -59,7 +83,22 @@ export class FuelStationTableRequestComponent {
         ? (row) =>
             group === 'status' ? REQUEST_LABELS[row.status] : row.createdByDisplayName || '—'
         : undefined,
-    );
+    ).map((item) => {
+      const available = item.row.availableActions;
+      const menuActions = available.filter(
+        (action) =>
+          (action === 'revoke' &&
+            (available.includes('approve') || available.includes('reject'))) ||
+          (action === 'delete' && available.includes('update')),
+      );
+      const primaryActions = rowActionOrder.filter(
+        (action) =>
+          available.includes(action) &&
+          !menuActions.includes(action) &&
+          (action !== 'submit' || !available.includes('update')),
+      );
+      return { ...item, primaryActions, menuActions };
+    });
   });
 
   protected visible(key: string): boolean {

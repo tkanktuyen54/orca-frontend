@@ -1,19 +1,25 @@
-<table class="fuel-table official-table">
-  <thead>
-    <tr>
+<table hlmTable class="fuel-table official-table">
+  <thead hlmTHead>
+    <tr hlmTr>
       @for (column of officialColumns; track column.key) {
         @if (visible(column.key)) {
-          <th scope="col" [attr.data-column]="column.key">{{ column.title }}</th>
+          <th hlmTh scope="col" [attr.data-column]="column.key">
+            <span class="column-head">
+              <span>{{ column.title }}</span>
+              <img src="internal-fuel-stations/column-caret.svg" alt="" />
+            </span>
+          </th>
         }
       }
     </tr>
-    <tr class="column-filters">
+    <tr hlmTr class="column-filters">
       @for (column of officialColumns; track column.key) {
         @if (visible(column.key)) {
-          <td>
+          <td hlmTd [attr.data-column]="column.key">
             @switch (column.key) {
               @case ('name') {
                 <input
+                  hlmInput
                   aria-label="Tên cây dầu"
                   placeholder="Chọn cây dầu"
                   [ngModel]="search()"
@@ -22,6 +28,7 @@
               }
               @case ('status') {
                 <select
+                  hlmNativeSelect
                   aria-label="Trạng thái cây dầu"
                   [ngModel]="filters().status ?? ''"
                   (ngModelChange)="changeFilter('status', $event)"
@@ -33,6 +40,7 @@
               }
               @case ('representative') {
                 <select
+                  hlmNativeSelect
                   aria-label="Người đại diện"
                   [ngModel]="filters().representativeId ?? undefined"
                   (ngModelChange)="changeFilter('representativeId', $event)"
@@ -44,8 +52,9 @@
                 </select>
               }
               @case ('address') {
-                <label class="cell-search">
+                <label hlmLabel class="cell-search">
                   <input
+                    hlmInput
                     aria-label="Địa chỉ"
                     placeholder="Nhập địa chỉ"
                     [ngModel]="filters().address ?? ''"
@@ -56,6 +65,7 @@
               }
               @default {
                 <input
+                  hlmInput
                   type="number"
                   min="0"
                   [attr.aria-label]="column.title"
@@ -70,20 +80,22 @@
       }
     </tr>
   </thead>
-  <tbody>
+  <tbody hlmTBody>
     @for (item of officialDisplay(); track item.row.id) {
       @let row = item.row;
       @if (item.heading) {
-        <tr class="group-row">
-          <th [attr.colspan]="visibleColumns().length" scope="rowgroup">
+        <tr hlmTr class="group-row">
+          <th hlmTh [attr.colspan]="visibleColumns().length" scope="rowgroup">
             {{ item.heading }}
           </th>
         </tr>
       }
-      <tr class="record-row" (click)="detailRequested.emit(row.id)">
-        <td data-column="name">
+      <tr hlmTr class="record-row" (click)="detailRequested.emit(row.id)">
+        <td hlmTd data-column="name">
           <button
-            class="station-cell"
+            hlmBtn
+            variant="ghost"
+            class="station-cell px-0"
             type="button"
             (click)="$event.stopPropagation(); detailRequested.emit(row.id)"
           >
@@ -101,14 +113,18 @@
           </button>
         </td>
         @if (visible('status')) {
-          <td>
-            <span class="fuel-status" [attr.data-status]="row.status">{{
-              stationLabels[row.status]
-            }}</span>
+          <td hlmTd>
+            <span
+              hlmBadge
+              variant="secondary"
+              class="fuel-status"
+              [attr.data-status]="row.status"
+              >{{ stationLabels[row.status] }}</span
+            >
           </td>
         }
         @if (visible('representative')) {
-          <td>
+          <td hlmTd>
             <span
               class="person-cell"
               [title]="row.representativeName + ' · ' + row.representativeCode"
@@ -122,13 +138,14 @@
           </td>
         }
         @if (visible('address')) {
-          <td>
+          <td hlmTd>
             <span class="truncate" [title]="row.address">{{ row.address || '—' }}</span>
           </td>
         }
         @for (column of numberColumns; track column.key) {
           @if (visible(column.key)) {
             <td
+              hlmTd
               [class]="
                 column.key === 'currentFuelLiters'
                   ? fuelLevel(row)
@@ -146,8 +163,8 @@
       </tr>
     } @empty {
       @if (showEmpty()) {
-        <tr>
-          <td class="empty-row" [attr.colspan]="visibleColumns().length">
+        <tr hlmTr>
+          <td hlmTd class="empty-row" [attr.colspan]="visibleColumns().length">
             Không có cây dầu phù hợp.
           </td>
         </tr>

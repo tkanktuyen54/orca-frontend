@@ -94,11 +94,11 @@ describe('FuelStationListComponent', () => {
     fixture.detectChanges();
   }
 
-  async function openRequests(): Promise<void> {
+  async function openRequests(items = requestPage.items): Promise<void> {
     click('Chờ duyệt');
     http
       .expectOne((request) => request.url === requests && request.params.get('pageSize') === '50')
-      .flush({ isSuccess: true, data: requestPage });
+      .flush({ isSuccess: true, data: { ...requestPage, items } });
     await fixture.whenStable();
     fixture.detectChanges();
   }
@@ -113,14 +113,58 @@ describe('FuelStationListComponent', () => {
     expect(page.textContent).not.toContain('Tạo mới');
   });
 
+  it('resets both table scroll axes only when switching tabs', async () => {
+    await load();
+    const table = page.querySelector<HTMLElement>('.fuel-table-scroll')!;
+    table.scrollLeft = 150;
+    table.scrollTop = 200;
+    click('Chính thức');
+    expect([table.scrollLeft, table.scrollTop]).toEqual([150, 200]);
+
+    await openRequests();
+    expect([table.scrollLeft, table.scrollTop]).toEqual([0, 0]);
+  });
+
+  it('renders the creator username when provided and groups permitted row actions', async () => {
+    await load();
+    await openRequests([
+      {
+        ...pending,
+        createdByUsername: 'creator',
+        availableActions: ['approve', 'revoke', 'reject'],
+      },
+      { ...draft, availableActions: ['update', 'submit', 'delete'] },
+    ]);
+    const [pendingRow, draftRow] = page.querySelectorAll('.record-row');
+    expect(pendingRow.querySelector('.person-cell small')?.textContent).toBe('creator');
+    expect(draftRow.querySelector('.person-cell')?.textContent).toContain(
+      draft.createdByDisplayName,
+    );
+    expect(draftRow.querySelector('.person-cell small')).toBeNull();
+
+    function actionLabels(row: Element): (string | null)[] {
+      return [...row.querySelectorAll('.row-actions button')].map((button) =>
+        button.getAttribute('aria-label'),
+      );
+    }
+    expect(actionLabels(pendingRow)).toEqual([
+      'Từ chối',
+      'Phê duyệt',
+      'Thao tác khác cho yêu cầu YC-21',
+    ]);
+    expect(actionLabels(draftRow)).toEqual(['Chỉnh sửa', 'Thao tác khác cho yêu cầu YC-22']);
+  });
+
   it('limits bulk selection to eligible requests and submits all filtered pages to the API', async () => {
     await load();
     await openRequests();
     expect(
-      page.querySelector<HTMLInputElement>('input[aria-label="Chọn yêu cầu YC-22"]')?.disabled,
+      page.querySelector<HTMLButtonElement>(
+        'button[role="checkbox"][aria-label="Chọn yêu cầu YC-22"]',
+      )?.disabled,
     ).toBe(true);
-    const head = page.querySelector<HTMLInputElement>(
-      'input[aria-label="Chọn tất cả yêu cầu đủ điều kiện"]',
+    const head = page.querySelector<HTMLButtonElement>(
+      'button[role="checkbox"][aria-label="Chọn tất cả yêu cầu đủ điều kiện"]',
     )!;
     head.click();
     const count = http.expectOne(
@@ -130,7 +174,9 @@ describe('FuelStationListComponent', () => {
     await fixture.whenStable();
     fixture.detectChanges();
     expect(page.textContent).toContain('Đã chọn 3 yêu cầu');
-    page.querySelector<HTMLInputElement>('input[aria-label="Chọn yêu cầu YC-21"]')!.click();
+    page
+      .querySelector<HTMLButtonElement>('button[role="checkbox"][aria-label="Chọn yêu cầu YC-21"]')!
+      .click();
     fixture.detectChanges();
     expect(page.textContent).toContain('Đã chọn 2 yêu cầu');
 

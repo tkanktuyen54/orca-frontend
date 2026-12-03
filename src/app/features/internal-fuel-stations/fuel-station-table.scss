@@ -1,30 +1,43 @@
 .fuel-table {
-  width: 100%;
-  min-width: 780px;
-  border-collapse: collapse;
-  text-align: start;
-
   th,
   td {
-    padding: 6px 16px;
-    border-bottom: 1px solid var(--border);
-    vertical-align: middle;
-    text-align: start;
+    padding-inline: 16px;
+  }
+
+  thead {
+    position: sticky;
+    z-index: 2;
+    top: 0;
+
+    tr:first-child {
+      border: 0;
+    }
   }
 
   thead th {
-    height: 40px;
-    background: #f4f4f5;
-    color: #71717a;
+    background: var(--muted);
+    color: var(--muted-foreground);
     font-size: 12px;
     font-weight: 600;
     text-transform: uppercase;
     white-space: nowrap;
   }
 
-  thead th + th {
-    box-shadow: inset 1px 0 #e4e4e7;
+  .column-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+
+    img {
+      flex: none;
+    }
   }
+
+  thead th:has(.column-head img) {
+    padding-inline-end: 12px;
+  }
+
   tbody td {
     height: 52px;
   }
@@ -34,63 +47,55 @@
   [data-column='address'] {
     min-width: 245px;
   }
+  [data-column='status'] {
+    min-width: 150px;
+  }
+  [data-column='representative'] {
+    min-width: 185px;
+  }
   [data-column='actions'] {
+    right: 0;
     text-align: right;
+
+    .column-head {
+      justify-content: flex-end;
+    }
   }
 }
 
-.fuel-table :is(td, th)[data-column='name'],
-.fuel-table :is(td, th)[data-column='actions'],
-.fuel-table .row-actions {
+.fuel-table :is(td, th):is([data-column='name'], [data-column='actions']) {
   position: sticky;
   z-index: 1;
+}
+
+.fuel-table tbody td:is([data-column='name'], [data-column='actions']) {
+  background: color-mix(in srgb, var(--muted) var(--sticky-row-muted, 0%), var(--background));
+  transition: inherit;
+}
+
+.fuel-table .column-filters td {
   background: var(--background);
 }
 
-.fuel-table thead th[data-column='name'],
-.fuel-table thead th[data-column='actions'] {
-  background: #f4f4f5;
+.fuel-table thead th[data-column]:not(:last-child) {
+  --column-divider: color-mix(in oklab, var(--muted-foreground) 25%, var(--muted));
+
+  background-image: linear-gradient(var(--column-divider), var(--column-divider));
+  background-position: right center;
+  background-repeat: no-repeat;
+  background-size: 1px 26px;
 }
 
 .fuel-table [data-column='name'] {
   left: 0;
 }
-.fuel-table [data-column='actions'],
-.fuel-table .row-actions {
-  right: 0;
-}
 .column-filters td {
   height: 55px;
+  box-shadow:
+    inset 0 1px var(--border),
+    inset 0 -1px var(--border);
 }
 
-.column-filters :is(input, select) {
-  display: block;
-  width: 100%;
-  min-width: 0;
-  height: 32px;
-  padding: 0 10px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--background);
-  color: var(--foreground);
-  font-size: 13px;
-}
-
-.column-filters select {
-  appearance: none;
-  padding-inline-end: 32px;
-  background: var(--background) url('/internal-fuel-stations/caret-down.svg') no-repeat right 10px
-    center;
-}
-
-input::placeholder {
-  color: #777783;
-}
-
-button:enabled,
-select {
-  cursor: pointer;
-}
 .cell-search {
   position: relative;
   display: block;
@@ -108,11 +113,11 @@ select {
 .record-row {
   cursor: pointer;
 
-  &:hover td {
-    background: #f9f9fb;
+  &:is(:hover, :has([aria-expanded='true'])) {
+    --sticky-row-muted: 50%;
   }
-  &.selected td {
-    background: #f1f7f3;
+  &[data-state='selected'] {
+    --sticky-row-muted: 100%;
   }
 }
 
@@ -132,11 +137,9 @@ select {
 
 .station-cell {
   width: 100%;
-
-  &:focus-visible {
-    outline: 2px solid var(--ring);
-    outline-offset: 2px;
-  }
+  min-height: 40px;
+  justify-content: flex-start;
+  white-space: normal;
 }
 
 .station-photo {
@@ -149,7 +152,7 @@ select {
   border-radius: 6px;
 
   &.placeholder {
-    background: #e4e4e7;
+    background: var(--border);
   }
   .record-photo {
     width: 38px;
@@ -172,13 +175,7 @@ select {
 }
 
 .fuel-status {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  color: #71717a;
-  font-size: 12px;
-  font-weight: 500;
-  white-space: nowrap;
+  color: var(--muted-foreground);
 
   &::before {
     width: 8px;
@@ -189,14 +186,14 @@ select {
   }
   &[data-status='active'],
   &[data-status='confirmed'] {
-    color: #008043;
+    color: var(--status-online);
   }
   &[data-status='pendingApproval'] {
-    color: #235ec2;
+    color: var(--fuel-info);
   }
   &[data-status='rejected'],
   &[data-status='revoked'] {
-    color: #c81010;
+    color: var(--destructive);
   }
 }
 
@@ -208,8 +205,8 @@ select {
   white-space: nowrap;
 }
 .group-row th {
-  background: #f8f9fa;
-  color: #52525b;
+  background: var(--muted);
+  color: var(--muted-foreground);
   font-size: 12px;
   font-weight: 600;
 }
@@ -219,19 +216,43 @@ select {
   text-align: center;
 }
 .danger {
-  color: #c81010;
+  color: var(--destructive);
 }
 .warning {
-  color: #805d00;
+  color: var(--fuel-warning);
 }
 .success {
-  color: #008043;
+  color: var(--status-online);
+}
+
+@media (min-width: 1200px) {
+  .official-table:has(th[data-column='address']:nth-child(4):last-child) thead th {
+    &[data-column='name'] {
+      width: 32%;
+    }
+    &[data-column='status'] {
+      width: 13.5%;
+    }
+    &[data-column='representative'] {
+      width: 25%;
+    }
+  }
 }
 
 @media (max-width: 760px) {
-  .fuel-table :is(td, th)[data-column='name'],
-  .fuel-table :is(td, th)[data-column='actions'],
-  .fuel-table .row-actions {
-    position: static;
+  .fuel-table {
+    th,
+    td {
+      padding-inline: 12px;
+    }
+
+    :is(td, th):is([data-column='name'], [data-column='actions']) {
+      position: static;
+    }
+
+    [data-column='name'],
+    [data-column='address'] {
+      min-width: 210px;
+    }
   }
 }

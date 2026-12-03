@@ -1,25 +1,11 @@
 .fuel-app {
   --fuel-font: 'Inter Variable', 'Inter', 'Geist Variable', sans-serif;
-  --fuel-primary: #2e7449;
-  --primary: var(--fuel-primary);
-  --primary-foreground: #fff;
-  --background: #fff;
-  --foreground: #27272a;
-  --muted: #f4f4f5;
-  --muted-foreground: #71717a;
-  --secondary: #f8f9fa;
-  --secondary-foreground: #52525b;
-  --border: #e4e4e7;
-  --input: #dadce0;
-  --ring: var(--primary);
-  --destructive: #d60606;
   --sidebar-width: 219px;
 
-  color-scheme: light;
   display: grid;
   grid-template: 44px 1fr / var(--sidebar-width) minmax(0, 1fr);
   min-height: 100dvh;
-  background: #f9f9fb;
+  background: var(--muted);
   color: var(--foreground);
   font: 14px/1.4 var(--fuel-font);
 
@@ -43,7 +29,7 @@
 
   h1 {
     padding-inline-start: 20px;
-    color: #3f3f46;
+    color: var(--foreground);
     font-size: 16px;
     font-weight: 600;
   }
@@ -77,7 +63,7 @@
   height: 32px;
   place-items: center;
   border-radius: 50%;
-  background: #d4d4d8;
+  background: var(--input);
 
   &.profile {
     background: #52525b;
@@ -108,7 +94,7 @@
     flex: none;
   }
   &.current {
-    background: #f4f8f6;
+    background: var(--accent);
     color: var(--primary);
     font-weight: 600;
   }
@@ -172,34 +158,45 @@
 
 .fuel-tabs {
   display: flex;
-  min-height: 44px;
-  padding-inline: 16px;
+  padding: 4px 16px;
   border-bottom: 1px solid var(--border);
-  background: var(--background);
-
-  button {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    padding: 0 16px;
-    border-bottom: 2px solid transparent;
-    color: var(--muted-foreground);
-    font-weight: 500;
-  }
-
-  button[aria-pressed='true'] {
-    border-color: #099849;
-    color: var(--primary);
-    font-weight: 600;
-  }
+  background: var(--card);
 }
 
 .tab-count {
-  min-width: 20px;
-  padding: 0 4px;
-  border-radius: 20px;
-  background: #e3f0e6;
-  color: var(--primary);
-  font-size: 11px;
-  text-align: center;
+  background: var(--accent);
+  color: var(--accent-foreground);
+}
+
+@media (min-width: 761px) and (min-height: 480px) {
+  .fuel-app {
+    grid-template-rows: 44px minmax(0, 1fr);
+    height: 100dvh;
+  }
+
+  .fuel-content {
+    display: flex;
+    flex-direction: column;
+    overflow: auto;
+  }
+
+  .fuel-tabs {
+    flex: none;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  .fuel-brand a img {
+    filter: invert(1);
+  }
+
+  .fuel-app
+    img:is(
+      [src$='bell.svg'],
+      [src$='sidebar-toggle.svg'],
+      [src$='caret-left.svg'],
+      [src$='caret-right.svg']
+    ) {
+    filter: brightness(0) invert(1);
+  }
 }

@@ -1,11 +1,24 @@
+import { HlmTableContainer } from '../../components/table/hlm-table';
+import { HlmNativeSelect } from '../../components/native-select/hlm-native-select';
+import { HlmLabel } from '../../components/label/hlm-label';
+import { HlmTextarea } from '../../components/textarea/hlm-textarea';
+import { HlmNativeDialog } from '../../components/dialog/hlm-native-dialog';
+import { HlmTabNav, HlmTabNavTrigger } from '../../components/tabs/hlm-tab-nav';
+import { HlmPagination, HlmPaginationEllipsis } from '../../components/pagination/hlm-pagination';
+import { HlmBadge } from '../../components/badge/hlm-badge';
+import { CdkScrollable } from '@angular/cdk/scrolling';
 import {
+  afterNextRender,
   ChangeDetectionStrategy,
   Component,
   computed,
   DestroyRef,
   effect,
+  ElementRef,
   inject,
+  Injector,
   signal,
+  viewChild,
 } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
@@ -13,7 +26,6 @@ import { firstValueFrom, Observable } from 'rxjs';
 import { HlmButtonImports } from '../../components/button';
 import { downloadFuelFile, FuelStationApi } from './fuel-station-api.service';
 import { fuelError, fuelMessage } from './fuel-station-errors';
-import { FuelStationDialog } from './fuel-station-dialog.directive';
 import { FuelStationPanelComponent } from './fuel-station-panel.component';
 import { REQUEST_COLUMNS } from './fuel-station-list.constant';
 import { FuelStationTableOfficialComponent } from './fuel-station-table-official/fuel-station-table-official.component';
@@ -47,10 +59,20 @@ const emptyColumns: Record<FuelTab, readonly string[]> = {
 @Component({
   selector: 'app-fuel-station-list',
   imports: [
+    CdkScrollable,
+    HlmTableContainer,
+    HlmNativeSelect,
+    HlmLabel,
+    HlmTextarea,
+    HlmNativeDialog,
+    HlmTabNav,
+    HlmTabNavTrigger,
+    HlmPagination,
+    HlmPaginationEllipsis,
+    HlmBadge,
     RouterLink,
     FormsModule,
     HlmButtonImports,
-    FuelStationDialog,
     FuelStationPanelComponent,
     FuelStationTableOfficialComponent,
     FuelStationTableRequestComponent,
@@ -68,6 +90,8 @@ const emptyColumns: Record<FuelTab, readonly string[]> = {
 export class FuelStationListComponent {
   private readonly api = inject(FuelStationApi);
   private readonly route = inject(ActivatedRoute);
+  private readonly injector = inject(Injector);
+  private readonly tableScroll = viewChild<ElementRef<HTMLDivElement>>('tableScroll');
 
   protected readonly tab = signal<FuelTab>('official');
   protected readonly lookups = signal<FuelLookups | null>(null);
@@ -243,6 +267,18 @@ export class FuelStationListComponent {
     this.groupField.set('');
     this.menu.set(null);
     this.resetSelection();
+    afterNextRender(
+      {
+        write: () => {
+          const table = this.tableScroll()?.nativeElement;
+          if (table) {
+            table.scrollLeft = 0;
+            table.scrollTop = 0;
+          }
+        },
+      },
+      { injector: this.injector },
+    );
   }
 
   protected changeSearch(value: string): void {

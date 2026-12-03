@@ -1,3 +1,4 @@
+import { HlmBadge } from '../../../components/badge/hlm-badge';
 import { Component, effect, inject, input, signal } from '@angular/core';
 import { HlmButtonImports } from '../../../components/button';
 import { FuelStationApi } from '../fuel-station-api.service';
@@ -27,7 +28,7 @@ export function historyLabel(event: HistoryEvent): string {
 
 @Component({
   selector: 'app-fuel-station-history',
-  imports: [HlmButtonImports],
+  imports: [HlmBadge, HlmButtonImports],
   styleUrls: ['./fuel-station-history.component.scss'],
   template: `
     @if (loading()) {
@@ -47,9 +48,13 @@ export function historyLabel(event: HistoryEvent): string {
             <div>
               <p class="history-title">
                 <strong>{{ label(event) }}</strong>
-                <span class="fuel-status-pill" [attr.data-status]="event.status">{{
-                  statusLabels[event.status] ?? event.status
-                }}</span>
+                <span
+                  hlmBadge
+                  variant="secondary"
+                  class="fuel-status-pill"
+                  [attr.data-status]="event.status"
+                  >{{ statusLabels[event.status] ?? event.status }}</span
+                >
               </p>
               <p class="history-meta">
                 {{ event.actorName || '—' }} · {{ localDate(event.occurredAtUtc) }}
