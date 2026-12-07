@@ -1,0 +1,286 @@
+// Topbar 1708:12290, Nav.bar 1801:29811 và vùng nội dung 1708:12352 của frame 1708:12289.
+.postpaid-app {
+  --sidebar-width: 220px;
+
+  display: grid;
+  grid-template: 44px 1fr / var(--sidebar-width) minmax(0, 1fr);
+  min-height: 100dvh;
+  background: var(--pp-surface-muted);
+  color: var(--pp-text);
+  font: 14px/1.4 var(--pp-font);
+}
+
+.postpaid-app.sidebar-collapsed {
+  --sidebar-width: 60px;
+}
+
+.postpaid-topbar {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 16px;
+  border-bottom: 1px solid var(--pp-border-input);
+  background: var(--pp-surface);
+
+  h1 {
+    flex: 1;
+    min-width: 0;
+    margin-inline-start: 7px;
+    color: #3f3f46;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+}
+
+.postpaid-brand {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  width: 204px;
+
+  a {
+    display: block;
+    flex: none;
+    width: 80px;
+    height: 20px;
+    overflow: hidden;
+  }
+
+  a img {
+    width: 80px;
+    max-width: none;
+    height: 22px;
+    margin-top: -1px;
+  }
+}
+
+.sidebar-toggle[hlmBtn] {
+  width: 24px;
+  height: 24px;
+  margin-inline-end: -4px;
+  background: transparent;
+
+  &:hover {
+    background: #f4f4f5;
+  }
+}
+
+.topbar-end {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.topbar-icon {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  border-radius: 80px;
+  background: #d4d4d8;
+
+  &.profile {
+    background: #52525b;
+  }
+}
+
+.postpaid-navigation {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding-top: 12px;
+  border-right: 1px solid var(--pp-border-input);
+  background: var(--pp-surface);
+}
+
+.nav-list {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 12px;
+  padding-inline: 12px;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 36px;
+  padding-inline: 12px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: -0.28px;
+  white-space: nowrap;
+
+  &.current-group {
+    background: var(--pp-primary-soft);
+    color: var(--pp-primary-dark);
+    font-weight: 600;
+  }
+}
+
+.nav-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.nav-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.nav-children {
+  display: flex;
+  flex-direction: column;
+  padding-inline: 32px;
+}
+
+.nav-child {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 32px;
+  padding-inline: 10px;
+  border-left: 1px solid var(--pp-border-input);
+  color: var(--pp-text-muted);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: -0.24px;
+  text-decoration: none;
+  white-space: nowrap;
+
+  &.disabled {
+    cursor: not-allowed;
+  }
+
+  &.current {
+    padding-inline-start: 11px;
+    color: var(--pp-primary-dark);
+    font-weight: 600;
+
+    &::before {
+      position: absolute;
+      inset: 6px auto 6px 0;
+      width: 3px;
+      border-radius: 0 4px 4px 0;
+      background: #099849;
+      content: '';
+    }
+  }
+}
+
+.nav-module {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 12px;
+  padding: 12px;
+  border: 1px solid var(--pp-border-input);
+  border-radius: 12px;
+}
+
+.module-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--pp-border-input);
+}
+
+.module-icon {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  border-radius: 8px;
+  background: #c6e3cd;
+}
+
+.module-title {
+  color: var(--pp-primary-dark);
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.module-branch {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: -0.26px;
+  white-space: nowrap;
+
+  span {
+    flex: 1;
+  }
+}
+
+.sidebar-collapsed {
+  .postpaid-brand {
+    width: auto;
+    gap: 12px;
+  }
+  .nav-list {
+    padding-inline: 7px;
+  }
+  .nav-item {
+    justify-content: center;
+    padding-inline: 0;
+  }
+  .nav-label,
+  .nav-chevron,
+  .nav-children,
+  .nav-module {
+    display: none;
+  }
+}
+
+.postpaid-content {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px;
+}
+
+// Mẫu `fuel-toast` của cây dầu, đặt góc trên phải theo SC-01.
+.postpaid-toast {
+  position: fixed;
+  top: 56px;
+  right: 16px;
+  z-index: 4;
+  max-width: min(440px, calc(100% - 32px));
+  padding: 10px 14px;
+  border: 1px solid var(--pp-border);
+  border-radius: 8px;
+  background: var(--pp-surface);
+  color: var(--pp-text);
+  box-shadow: 0 6px 20px rgb(39 39 42 / 15%);
+  white-space: pre-line;
+
+  &.danger {
+    border-color: var(--pp-danger-border);
+    background: var(--pp-danger-soft);
+    color: var(--pp-danger-text);
+  }
+}
+
+@media (min-width: 761px) and (min-height: 480px) {
+  .postpaid-app {
+    grid-template-rows: 44px minmax(0, 1fr);
+    height: 100dvh;
+  }
+
+  .postpaid-content {
+    overflow: auto;
+  }
+}

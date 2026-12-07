@@ -1,0 +1,178 @@
+:host {
+  display: block;
+}
+
+// Hàng tháng 1797:23117 (thu gọn) và 1801:30817 (mở): cao 44, padding 10/16, bo 8.
+.month-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  min-height: 44px;
+  padding: 9px 15px;
+  border: 1px solid var(--pp-border);
+  border-radius: 8px;
+  background: var(--pp-surface-muted);
+  color: var(--pp-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid var(--pp-primary);
+    outline-offset: 2px;
+  }
+
+  &[aria-expanded='true'] {
+    border-color: var(--pp-primary);
+    background: var(--pp-surface);
+
+    .month-total {
+      color: var(--pp-primary);
+    }
+  }
+}
+
+.month-title {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 4px;
+}
+
+.month-label {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.month-total {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  color: var(--pp-text);
+  font-size: 16px;
+  font-weight: 600;
+  white-space: nowrap;
+
+  img {
+    width: 20px;
+    height: 20px;
+  }
+}
+
+.month-content {
+  padding-top: 16px;
+}
+
+// Danh sách kỳ 1797:23155 (padding trái 40, khe 10) và timeline 1827:11292: vạch #e4e4e7 ở x = 19,
+// chấm 10px viền 2px theo trạng thái kỳ, nằm giữa header thẻ kỳ (78px).
+.periods {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0 0 0 40px;
+  list-style: none;
+}
+
+.period {
+  --pp-dot: var(--pp-open-accent);
+
+  position: relative;
+
+  &::before {
+    position: absolute;
+    top: -10px;
+    bottom: 0;
+    left: -21.5px;
+    width: 1px;
+    background: var(--pp-border-input);
+    content: '';
+  }
+
+  &:first-child::before {
+    top: -16px;
+  }
+
+  &:last-child::before {
+    bottom: auto;
+    height: 49px;
+  }
+
+  &:first-child:last-child::before {
+    height: 55px;
+  }
+
+  &[data-status='settled'] {
+    --pp-dot: var(--pp-settled-accent);
+  }
+  &[data-status='overdue'] {
+    --pp-dot: var(--pp-overdue-accent);
+  }
+  &[data-status='unpaid'] {
+    --pp-dot: var(--pp-unpaid-accent);
+  }
+  &[data-status='partiallyPaid'] {
+    --pp-dot: var(--pp-partially-paid-accent);
+  }
+}
+
+.timeline-dot {
+  position: absolute;
+  z-index: 1;
+  top: 34px;
+  left: -26px;
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--pp-dot);
+  border-radius: 100px;
+  background: var(--pp-surface);
+}
+
+.loading .skeleton {
+  display: block;
+  height: 78px;
+  border-radius: 8px;
+  background: #f1f3f4;
+  animation: pp-pulse 1.4s ease-in-out infinite;
+}
+
+.month-message {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  padding-left: 40px;
+  color: var(--pp-text-muted);
+  font-size: 14px;
+  line-height: 1.4;
+
+  &.error {
+    color: var(--pp-danger-text);
+  }
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@keyframes pp-pulse {
+  50% {
+    opacity: 0.5;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loading .skeleton {
+    animation: none;
+  }
+}

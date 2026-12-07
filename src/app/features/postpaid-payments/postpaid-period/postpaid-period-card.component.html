@@ -1,0 +1,40 @@
+<article
+  hlmCollapsible
+  class="period-card"
+  [attr.data-status]="period().status"
+  [attr.aria-labelledby]="headingId"
+  [expanded]="expanded()"
+  (expandedChange)="expanded.set($event)"
+>
+  <button hlmCollapsibleTrigger type="button" class="period-header">
+    <span class="header-row">
+      <span class="period-meta">
+        <img [src]="icons.calendar" alt="" width="14" height="14" />
+        <span class="period-title" [id]="headingId"
+          >{{ range() }} <span class="separator">·</span> {{ closing() }}</span
+        >
+      </span>
+      <app-postpaid-status-tag [status]="period().status" />
+    </span>
+    <span class="header-row">
+      <span class="amount"
+        >{{ amount() }}
+        @if (tentative()) {
+          <span class="tentative">(tạm tính)</span>
+        }
+      </span>
+      <span class="due" [attr.data-due]="dueState()">
+        <img [src]="dueIcon()" alt="" width="14" height="14" />{{ dueText() }}
+      </span>
+    </span>
+  </button>
+  <div hlmCollapsibleContent class="period-content">
+    @if (expanded()) {
+      <app-postpaid-period-detail
+        [period]="period()"
+        (action)="action.emit($event)"
+        (missing)="missing.set(true)"
+      />
+    }
+  </div>
+</article>

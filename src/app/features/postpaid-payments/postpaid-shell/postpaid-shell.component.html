@@ -1,0 +1,89 @@
+<div class="postpaid-app" [class.sidebar-collapsed]="collapsed()">
+  <header class="postpaid-topbar">
+    <div class="postpaid-brand">
+      <a routerLink="/" aria-label="Trang chủ"><img [src]="icons.logo" alt="Delta" /></a>
+      <button
+        hlmBtn
+        variant="ghost"
+        size="icon-sm"
+        type="button"
+        class="sidebar-toggle"
+        aria-label="Thu gọn hoặc mở danh mục"
+        aria-controls="postpaid-navigation"
+        [attr.aria-expanded]="!collapsed()"
+        (click)="collapsed.set(!collapsed())"
+      >
+        <img [src]="icons.sidebarToggle" alt="" />
+      </button>
+    </div>
+    <h1>Thanh toán trả sau</h1>
+    <div class="topbar-end">
+      <span class="topbar-icon" title="Thông báo"><img [src]="icons.bell" alt="" /></span>
+      <span class="topbar-icon profile" [title]="actorName() ?? 'Tài khoản'">
+        <img [src]="icons.user" alt="" />
+      </span>
+    </div>
+  </header>
+
+  <nav id="postpaid-navigation" class="postpaid-navigation" aria-label="Danh mục">
+    <div class="nav-list">
+      <span class="nav-item" title="Bảng tổng">
+        <img [src]="icons.navDashboard" alt="" /><span class="nav-label">Bảng tổng</span>
+      </span>
+      <span class="nav-item" title="Quản lý cây dầu">
+        <img [src]="icons.navFuelStation" alt="" /><span class="nav-label">Quản lý cây dầu</span>
+        <img class="nav-chevron" [src]="icons.navChevronDown" alt="" />
+      </span>
+      <span class="nav-item" title="Danh mục">
+        <img [src]="icons.navCatalog" alt="" /><span class="nav-label">Danh mục</span>
+        <img class="nav-chevron" [src]="icons.navChevronDown" alt="" />
+      </span>
+      <div class="nav-group">
+        <span class="nav-item current-group" title="Thanh toán">
+          <img [src]="icons.navPayment" alt="" /><span class="nav-label">Thanh toán</span>
+          <img class="nav-chevron" [src]="icons.navChevronUp" alt="" />
+        </span>
+        <div class="nav-children">
+          <span class="nav-child disabled" aria-disabled="true" title="Chưa hỗ trợ"
+            >Cấp dầu mua ngoài</span
+          >
+          <a
+            class="nav-child current"
+            routerLink="/postpaid-payments/purchase"
+            queryParamsHandling="merge"
+            aria-current="page"
+            title="Mua dầu"
+            >Mua dầu</a
+          >
+        </div>
+      </div>
+      <span class="nav-item" title="Báo cáo">
+        <img [src]="icons.navReport" alt="" /><span class="nav-label">Báo cáo</span>
+      </span>
+    </div>
+    <div class="nav-module" aria-hidden="true">
+      <div class="module-head">
+        <span class="module-icon"><img [src]="icons.moduleFuelStation" alt="" /></span>
+        <span class="module-title">Cây dầu</span>
+      </div>
+      <div class="module-branch">
+        <img [src]="icons.mapPin" alt="" /><span>Cây dầu Hải Phòng</span>
+        <img class="nav-chevron" [src]="icons.navChevronDown" alt="" />
+      </div>
+    </div>
+  </nav>
+
+  <main class="postpaid-content">
+    <ng-content />
+  </main>
+
+  @if (toast(); as current) {
+    <p
+      class="postpaid-toast"
+      [class.danger]="current.tone === 'error'"
+      [attr.role]="current.tone === 'error' ? 'alert' : 'status'"
+    >
+      {{ current.message }}
+    </p>
+  }
+</div>

@@ -1,0 +1,58 @@
+<div
+  hlmCollapsible
+  class="month"
+  [attr.data-month]="month().month"
+  [expanded]="expanded()"
+  (expandedChange)="expanded.set($event)"
+>
+  <button hlmCollapsibleTrigger type="button" class="month-trigger">
+    <span class="month-title">
+      <span class="month-label">{{ label() }}</span>
+      <app-postpaid-status-tag kind="month" [status]="month().status" />
+    </span>
+    <span class="month-total">
+      <span>{{ money(month().totalAmount) }}</span>
+      <img
+        [src]="expanded() ? icons.monthExpanded : icons.monthCollapsed"
+        alt=""
+        width="20"
+        height="20"
+      />
+    </span>
+  </button>
+
+  <div hlmCollapsibleContent class="month-content">
+    @if (periods(); as periods) {
+      @if (periods.length) {
+        <ol class="periods" [attr.aria-label]="'Kỳ chốt công nợ ' + label()">
+          @for (period of periods; track periodKey(period)) {
+            <li class="period" [attr.data-status]="period.status">
+              <span class="timeline-dot" aria-hidden="true"></span>
+              <app-postpaid-period-card
+                [period]="period"
+                [expanded]="expandedPeriods().has(periodKey(period))"
+                (expandedChange)="periodToggle.emit({ key: periodKey(period), expanded: $event })"
+                (action)="action.emit($event)"
+              />
+            </li>
+          }
+        </ol>
+      } @else {
+        <p class="month-message">Không có kỳ chốt công nợ trong tháng.</p>
+      }
+    } @else if (error(); as message) {
+      <div class="month-message error">
+        <span role="alert">{{ message }}</span>
+        <button hlmBtn variant="outline" size="sm" type="button" (click)="retry.emit()">
+          Thử lại
+        </button>
+      </div>
+    } @else {
+      <div class="periods loading">
+        <span class="sr-only" role="status">Đang tải kỳ chốt công nợ…</span>
+        <span class="skeleton" aria-hidden="true"></span>
+        <span class="skeleton" aria-hidden="true"></span>
+      </div>
+    }
+  </div>
+</div>

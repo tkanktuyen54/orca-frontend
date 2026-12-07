@@ -14,4 +14,17 @@ export const routes: Routes = [
         (file) => file.FuelStationListComponent,
       ),
   },
+  {
+    path: 'postpaid-payments',
+    pathMatch: 'full',
+    redirectTo: 'postpaid-payments/purchase',
+  },
+  {
+    path: 'postpaid-payments/purchase',
+    title: 'Thanh toán trả sau',
+    loadComponent: () =>
+      import('./features/postpaid-payments/postpaid-overview.component').then(
+        (file) => file.PostpaidOverviewComponent,
+      ),
+  },
 ];

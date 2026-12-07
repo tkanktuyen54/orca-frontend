@@ -1,0 +1,118 @@
+// Biến dùng chung của feature Thanh toán trả sau. Thêm file này vào `styleUrls` của component cần dùng.
+:host {
+  --pp-font: 'Inter Variable', 'Inter', 'Geist Variable', sans-serif;
+  --pp-text: #27272a;
+  --pp-text-strong: #202124;
+  --pp-text-muted: #71717a;
+  --pp-text-subtle: #a1a1aa;
+  --pp-border: #e8eaed;
+  --pp-border-input: #e4e4e7;
+  --pp-border-button: #d4d4d8;
+  --pp-surface: #ffffff;
+  --pp-surface-muted: #f8f9fa;
+  --pp-primary: #2c8150;
+  --pp-primary-dark: #2e7449;
+  --pp-primary-soft: #f1f7f3;
+  --pp-success: #39995f;
+  --pp-danger: #e63b3b;
+  --pp-danger-text: #bc3030;
+  --pp-danger-soft: #fff0f0;
+  --pp-danger-border: #ffc1c1;
+  --pp-field-error: #d60606;
+
+  // Trạng thái kỳ (Plan FE mục 3, "Thẻ kỳ theo trạng thái").
+  --pp-settled-bg: #e6f9e9;
+  --pp-settled-border: #c6e3cd;
+  --pp-settled-text: #00984a;
+  --pp-settled-accent: #39995f;
+  --pp-settled-card: #c7e0cd;
+  --pp-overdue-bg: #fff0f0;
+  --pp-overdue-border: #ffc1c1;
+  --pp-overdue-text: #bc3030;
+  --pp-overdue-accent: #e63b3b;
+  --pp-overdue-card: #ffc1c1;
+  --pp-unpaid-bg: #fff8cc;
+  --pp-unpaid-border: #efe49b;
+  --pp-unpaid-text: #b28b00;
+  --pp-unpaid-accent: #d9a900;
+  --pp-unpaid-card: #efe49b;
+  --pp-partially-paid-bg: #f0f6ff;
+  --pp-partially-paid-border: #c2dbff;
+  --pp-partially-paid-text: #3b7ad9;
+  --pp-partially-paid-accent: #3b7ad9;
+  --pp-partially-paid-card: #c7e0cd;
+  --pp-open-bg: #f1f3f4;
+  --pp-open-border: #e8eaed;
+  --pp-open-text: #71717a;
+  --pp-open-accent: #71717a;
+  --pp-open-card: #e8eaed;
+
+  // Trạng thái tháng (chú giải 1711:14158, `noTransaction` theo 1799:11666).
+  --pp-month-overdue: #d60606;
+  --pp-month-in-progress: #3374de;
+  --pp-month-completed: #00984a;
+  --pp-month-no-transaction: #71717a;
+
+  font-family: var(--pp-font);
+}
+
+// Modal theo Container 1801:33777 và 1714:20731: header trắng có viền dưới, footer trắng có viền trên.
+.pp-dialog {
+  background: var(--pp-surface);
+  font-family: var(--pp-font);
+  color: var(--pp-text);
+  border-radius: 12px;
+
+  > header {
+    padding: 16px 24px 12px;
+    border-bottom: 1px solid var(--pp-border-input);
+    background: var(--pp-surface);
+
+    h2 {
+      color: var(--pp-text);
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 28px;
+      letter-spacing: -0.4px;
+    }
+  }
+
+  > footer {
+    gap: 12px;
+    padding: 16px 24px;
+    border-top: 1px solid var(--pp-border-input);
+    background: var(--pp-surface);
+  }
+}
+
+.pp-dialog-body {
+  display: grid;
+  gap: 16px;
+  min-height: 0;
+  overflow: auto;
+  padding: 16px 24px;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+// Nút footer modal 1801:33986 / 1801:33987: cao 40, bo 8, chữ 14 đậm.
+.pp-dialog-button[hlmBtn] {
+  height: 40px;
+  gap: 6px;
+  padding: 0 16px 0 12px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.pp-dialog-button-outline[hlmBtn] {
+  border-color: var(--pp-border-button);
+  color: #52525b;
+}
+
+.pp-dialog-close[hlmBtn] {
+  width: 32px;
+  height: 32px;
+  border-color: var(--pp-border-input);
+  border-radius: 8px;
+}

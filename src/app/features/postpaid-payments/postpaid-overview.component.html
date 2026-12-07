@@ -1,0 +1,118 @@
+<app-postpaid-shell [actorName]="lookups()?.actor?.fullName ?? null">
+  @switch (pageState()) {
+    @case ('loading') {
+      <p class="page-state" role="status">Đang tải quyền truy cập…</p>
+    }
+    @case ('forbidden') {
+      <p class="page-state" role="alert">
+        {{ pageError() || 'Bạn không có quyền xem thanh toán trả sau.' }}
+      </p>
+    }
+    @case ('error') {
+      <app-postpaid-empty-state
+        class="page-state"
+        kind="error"
+        [message]="pageError()"
+        (retry)="loadLookups()"
+      />
+    }
+    @default {
+      <!-- Tổng quan công nợ 1796:21627 / 1799:11857 / 1799:18413 -->
+      <section class="pp-section overview-section" aria-labelledby="pp-overview-title">
+        <div class="overview-body">
+          <app-postpaid-summary-header
+            titleId="pp-overview-title"
+            [supplier]="supplier()"
+            [years]="yearOptions()"
+            [year]="selectedYear()"
+            [yearDisabled]="!years()"
+            [exportDisabled]="!canExport()"
+            [exporting]="exporting()"
+            (supplierChange)="chooseSupplier($event)"
+            (yearChange)="chooseYear($event)"
+            (exportClick)="exportWorkbook()"
+          />
+          @if (overview(); as data) {
+            <div
+              class="overview-data"
+              [class.refreshing]="overviewState() === 'loading'"
+              [attr.aria-busy]="overviewState() === 'loading'"
+            >
+              @if (data.deposit; as deposit) {
+                <app-postpaid-deposit-card [deposit]="deposit" />
+              } @else {
+                <app-postpaid-summary-cards [summary]="data.summary" />
+              }
+            </div>
+          } @else if (overviewState() === 'loading') {
+            <div
+              class="summary-skeleton"
+              [class.deposit]="supplier()?.hasDeposit"
+              aria-hidden="true"
+            >
+              @if (supplier()?.hasDeposit) {
+                <span class="pp-skeleton"></span>
+              } @else {
+                <span class="pp-skeleton"></span>
+                <span class="pp-skeleton"></span>
+                <span class="pp-skeleton"></span>
+              }
+            </div>
+          }
+        </div>
+      </section>
+
+      <!-- Bảng công nợ chi tiết 1801:31713 / 1801:31378 / 1797:23078 -->
+      <section
+        class="pp-section table-section"
+        [class.empty]="!overview()"
+        aria-labelledby="pp-table-title"
+      >
+        <h2 id="pp-table-title" class="pp-section-title">Bảng công nợ chi tiết</h2>
+        @if (overview(); as data) {
+          <app-postpaid-month-list
+            [class.refreshing]="overviewState() === 'loading'"
+            [attr.aria-busy]="overviewState() === 'loading'"
+            [supplierId]="data.supplier.id"
+            [months]="data.months"
+            [scope]="scope()"
+            (action)="onPeriodAction($event)"
+          />
+        } @else if (overviewState() === 'loading') {
+          <div class="month-skeleton">
+            <span class="sr-only" role="status">Đang tải công nợ…</span>
+            @for (row of [1, 2, 3, 4]; track row) {
+              <span class="pp-skeleton" aria-hidden="true"></span>
+            }
+          </div>
+        } @else if (overviewState() === 'error') {
+          <app-postpaid-empty-state kind="error" [message]="overviewError()" (retry)="retry()" />
+        } @else {
+          <app-postpaid-empty-state
+            kind="empty"
+            title="Chưa chọn nhà cung cấp!"
+            message="Vui lòng chọn nhà cung cấp để xem bảng kê chi phí trả sau chi tiết!"
+          />
+        }
+      </section>
+    }
+  }
+</app-postpaid-shell>
+
+@if (closingRequest(); as request) {
+  <app-postpaid-closing-dialog
+    [request]="request"
+    (saved)="onSaved($event)"
+    (closed)="onDialogClosed()"
+  />
+}
+@if (paymentRequest(); as request) {
+  <app-postpaid-payment-dialog
+    [request]="request"
+    (saved)="onSaved($event)"
+    (closed)="onDialogClosed()"
+  />
+}
+@if (activityPeriod(); as period) {
+  <app-postpaid-activity-panel [period]="period" (closed)="onDialogClosed()" />
+}

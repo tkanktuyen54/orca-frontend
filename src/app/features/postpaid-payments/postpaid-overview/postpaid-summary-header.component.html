@@ -1,0 +1,72 @@
+<div class="title-row">
+  <h2 class="title" [id]="titleId()">Tổng quan công nợ</h2>
+  <div class="actions">
+    <hlm-select
+      class="year-select"
+      [ngModel]="year()"
+      (ngModelChange)="yearChange.emit($event)"
+      [disabled]="yearDisabled()"
+      [itemToString]="yearLabel"
+    >
+      <hlm-select-trigger
+        aria-label="Năm"
+        class="h-8 w-[100px] rounded-[8px] border-[#e4e4e7] bg-white px-3 text-[14px] text-[#09090b]"
+      >
+        <hlm-select-value />
+      </hlm-select-trigger>
+      <hlm-select-content *hlmSelectPortal>
+        @for (option of years(); track option) {
+          <hlm-select-item [value]="option">{{ option }}</hlm-select-item>
+        }
+      </hlm-select-content>
+    </hlm-select>
+    <button
+      hlmBtn
+      variant="outline"
+      type="button"
+      class="export-button"
+      [disabled]="exportDisabled()"
+      (click)="exportClick.emit()"
+    >
+      <img [src]="icons.export" alt="" width="14" height="14" />
+      {{ exporting() ? 'Đang xuất…' : 'Xuất báo cáo' }}
+    </button>
+  </div>
+</div>
+
+<hlm-combobox
+  class="supplier"
+  [ngModel]="supplier()"
+  (ngModelChange)="supplierChange.emit($event)"
+  [itemToString]="supplierName"
+  [isItemEqualToValue]="sameSupplier"
+  [filter]="keepAll"
+  (searchChange)="onSearch($event)"
+  (stateChanged)="onPopoverState($event)"
+>
+  <hlm-combobox-trigger variant="title" aria-label="Nhà cung cấp">
+    <hlm-combobox-value placeholder="Chọn nhà cung cấp" />
+  </hlm-combobox-trigger>
+  <hlm-combobox-content *hlmComboboxPortal class="w-[360px]">
+    <input hlmComboboxInput aria-label="Tìm nhà cung cấp" placeholder="Tìm nhà cung cấp" />
+    @if (searching()) {
+      <hlm-combobox-status>
+        <span class="pp-spinner" aria-hidden="true"></span>Đang tải nhà cung cấp…
+      </hlm-combobox-status>
+    } @else if (searchError(); as message) {
+      <div hlmComboboxStatus class="flex-col" role="alert">
+        <span>{{ message }}</span>
+        <button hlmBtn variant="outline" size="sm" type="button" (click)="retrySearch()">
+          Thử lại
+        </button>
+      </div>
+    } @else {
+      <hlm-combobox-empty>Không tìm thấy nhà cung cấp.</hlm-combobox-empty>
+    }
+    <hlm-combobox-list aria-label="Nhà cung cấp">
+      @for (option of suppliers(); track option.id) {
+        <hlm-combobox-item [value]="option">{{ option.name }}</hlm-combobox-item>
+      }
+    </hlm-combobox-list>
+  </hlm-combobox-content>
+</hlm-combobox>

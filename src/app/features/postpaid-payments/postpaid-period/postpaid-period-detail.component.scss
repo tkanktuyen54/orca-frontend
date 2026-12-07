@@ -1,0 +1,151 @@
+:host {
+  display: grid;
+  gap: 12px;
+}
+
+.detail-body {
+  display: grid;
+  gap: 16px;
+  padding: 0 20px;
+}
+
+.detail-section {
+  display: grid;
+  gap: 8px;
+}
+
+.section-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.section-title {
+  margin: 0;
+  color: var(--pp-text-muted);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+.count {
+  padding: 4px 8px;
+  border-radius: 50px;
+  background: #f4f4f5;
+  color: var(--pp-text-subtle);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: -0.24px;
+  white-space: nowrap;
+}
+
+.action-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 20px 0 16px;
+  border-top: 1px solid var(--pp-border);
+}
+
+.action-group {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+// Nút hành động 1945:10343, 8285:21142, 8285:21143, 8284:21129: chữ 12 đậm, padding 9/14, icon 14.
+.pp-action[hlmBtn] {
+  height: auto;
+  gap: 4px;
+  padding: 9px 14px;
+  border: 1px solid var(--pp-border-button);
+  border-radius: 4px;
+  background: var(--pp-surface);
+  color: #52525b;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+
+  &:hover {
+    background: var(--pp-surface-muted);
+  }
+
+  &.rounded {
+    border-radius: 8px;
+  }
+
+  &.primary,
+  &.close {
+    border-color: transparent;
+    color: #fff;
+  }
+
+  &.primary {
+    background: var(--pp-primary);
+
+    &:hover {
+      background: var(--pp-primary-dark);
+    }
+  }
+
+  &.close {
+    background: var(--pp-primary-dark);
+
+    &:hover {
+      background: #275f3d;
+    }
+  }
+}
+
+.detail-state {
+  display: grid;
+  gap: 8px;
+  padding: 0 20px;
+}
+
+.detail-error {
+  justify-items: start;
+  color: var(--pp-danger-text);
+  font-size: 14px;
+
+  p {
+    margin: 0;
+  }
+}
+
+.skeleton {
+  display: block;
+  height: 40px;
+  border-radius: 8px;
+  background: linear-gradient(90deg, #f1f3f4 25%, #f8f9fa 50%, #f1f3f4 75%);
+  background-size: 200% 100%;
+
+  &.short {
+    width: 60%;
+    height: 20px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .skeleton {
+    animation: pp-shimmer 1.2s linear infinite;
+  }
+}
+
+@keyframes pp-shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

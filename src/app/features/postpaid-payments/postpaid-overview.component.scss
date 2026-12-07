@@ -1,0 +1,109 @@
+// Hai khối section của 1708:12352 / 1801:30912 / 1797:22612: nền trắng, viền #e8eaed, bo 12, padding 16.
+:host {
+  display: contents;
+}
+
+.pp-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--pp-border);
+  border-radius: 12px;
+  background: var(--pp-surface);
+}
+
+.overview-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.table-section {
+  gap: 16px;
+
+  // Empty state 1801:31713 kéo khối xuống hết chiều cao còn lại, nội dung cách tiêu đề 200px.
+  &.empty {
+    flex: 1;
+  }
+}
+
+.pp-section-title {
+  margin: 0;
+  color: var(--pp-text-muted);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+.refreshing {
+  opacity: 0.6;
+  transition: opacity 120ms;
+}
+
+.page-state {
+  margin: 0;
+  padding: 16px;
+  border: 1px solid var(--pp-border);
+  border-radius: 12px;
+  background: var(--pp-surface);
+  color: var(--pp-text-muted);
+}
+
+.pp-skeleton {
+  display: block;
+  border-radius: 12px;
+  background: #f1f3f4;
+  animation: pp-pulse 1.4s ease-in-out infinite;
+}
+
+.summary-skeleton {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+
+  .pp-skeleton {
+    height: 82px;
+  }
+
+  &.deposit {
+    grid-template-columns: 1fr;
+
+    .pp-skeleton {
+      height: 104px;
+    }
+  }
+}
+
+.month-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+
+  .pp-skeleton {
+    height: 44px;
+    border-radius: 8px;
+  }
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@keyframes pp-pulse {
+  50% {
+    opacity: 0.5;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pp-skeleton {
+    animation: none;
+  }
+}

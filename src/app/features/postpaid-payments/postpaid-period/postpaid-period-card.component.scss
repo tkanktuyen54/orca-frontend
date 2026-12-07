@@ -1,0 +1,151 @@
+:host {
+  display: block;
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+// Thẻ 1711:17883: viền theo trạng thái, bo 8, vạch trái 5px (1px viền + 4px vạch).
+.period-card {
+  --pp-card-border: var(--pp-open-card);
+  --pp-card-accent: var(--pp-open-accent);
+
+  position: relative;
+  overflow: clip;
+  border: 1px solid var(--pp-card-border);
+  border-left-color: var(--pp-card-accent);
+  border-radius: 8px;
+  background: var(--pp-surface);
+  color: var(--pp-text);
+
+  &::before {
+    position: absolute;
+    z-index: 1;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 4px;
+    background: var(--pp-card-accent);
+    content: '';
+    pointer-events: none;
+  }
+
+  &[data-status='settled'] {
+    --pp-card-border: var(--pp-settled-card);
+    --pp-card-accent: var(--pp-settled-accent);
+  }
+  &[data-status='overdue'] {
+    --pp-card-border: var(--pp-overdue-card);
+    --pp-card-accent: var(--pp-overdue-accent);
+  }
+  &[data-status='unpaid'] {
+    --pp-card-border: var(--pp-unpaid-card);
+    --pp-card-accent: var(--pp-unpaid-accent);
+  }
+  &[data-status='partiallyPaid'] {
+    --pp-card-border: var(--pp-partially-paid-card);
+    --pp-card-accent: var(--pp-partially-paid-accent);
+  }
+
+  &[data-state='open'] {
+    display: grid;
+    gap: 12px;
+    padding: 12px 0;
+
+    .period-header {
+      padding: 0 20px 8px;
+      border-bottom: 1px solid var(--pp-border);
+    }
+  }
+}
+
+// Header 1797:23156 (thu gọn: padding 10/20) và 1711:18292 (mở: padding 0/20/8, viền dưới).
+.period-header {
+  display: grid;
+  gap: 6px;
+  width: 100%;
+  padding: 10px 20px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid var(--pp-primary);
+    outline-offset: -2px;
+  }
+}
+
+.header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+}
+
+.period-meta {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  color: var(--pp-text-muted);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: -0.24px;
+  white-space: nowrap;
+
+  img {
+    flex: none;
+  }
+}
+
+.period-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.separator {
+  color: var(--pp-border-button);
+  font-weight: 700;
+}
+
+.amount {
+  color: var(--pp-text);
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.tentative {
+  color: var(--pp-text-muted);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.due {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  color: var(--pp-text-muted);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: -0.26px;
+  white-space: nowrap;
+
+  &[data-due='dueSoon'] {
+    color: var(--pp-unpaid-text);
+  }
+
+  &[data-due='overdue'] {
+    color: var(--pp-danger-text);
+  }
+}

@@ -1,0 +1,218 @@
+<dialog
+  hlmNativeDialog
+  class="pp-dialog pp-payment"
+  [attr.aria-labelledby]="ids.title"
+  [attr.aria-busy]="phase() === 'loading' || saving() ? 'true' : null"
+  (dismissed)="requestCancel()"
+>
+  <header>
+    <div class="pp-payment-heading">
+      <h2 [id]="ids.title">{{ title() }}</h2>
+      <button
+        hlmBtn
+        variant="outline"
+        size="icon"
+        type="button"
+        class="pp-dialog-close"
+        aria-label="Đóng"
+        [disabled]="saving()"
+        (click)="requestCancel()"
+      >
+        <img [src]="icons.close" alt="" width="16" height="16" />
+      </button>
+    </div>
+    @if (range()) {
+      <p class="pp-payment-range">{{ range() }}</p>
+    }
+  </header>
+
+  @switch (phase()) {
+    @case ('loading') {
+      <div class="pp-dialog-body">
+        <p role="status" class="pp-payment-status">Đang tải…</p>
+      </div>
+    }
+    @case ('ready') {
+      <form
+        class="pp-dialog-body pp-payment-body"
+        novalidate
+        [id]="ids.form"
+        (submit)="$event.preventDefault(); save()"
+      >
+        @if (banner(); as current) {
+          <div role="alert" class="pp-payment-banner">
+            <span>{{ current.message }}</span>
+            @if (current.conflict) {
+              <button
+                hlmBtn
+                variant="outline"
+                size="sm"
+                type="button"
+                class="pp-payment-banner-action"
+                (click)="load()"
+              >
+                Tải lại
+              </button>
+            }
+          </div>
+        }
+
+        @if (summary(); as data) {
+          <dl class="pp-payment-summary">
+            <div class="pp-payment-summary-row">
+              <dt>Tổng công nợ kỳ này</dt>
+              <dd>{{ money(data.totalAmount) }}</dd>
+            </div>
+            <div class="pp-payment-summary-row" data-tone="paid">
+              <dt>Đã thanh toán trước</dt>
+              <dd>{{ money(data.paidBeforeAmount) }}</dd>
+            </div>
+            <div class="pp-payment-summary-row" data-tone="remaining">
+              <dt>Còn phải thanh toán</dt>
+              <dd>{{ money(data.remainingAmount) }}</dd>
+            </div>
+          </dl>
+        }
+
+        <div class="pp-payment-field">
+          <p class="pp-payment-label">
+            <span [id]="ids.type">Loại thanh toán</span>
+            <span class="pp-payment-required" aria-hidden="true">*</span>
+          </p>
+          <hlm-radio-group
+            class="pp-payment-types"
+            [attr.aria-labelledby]="ids.type"
+            [attr.aria-describedby]="fieldError('type') ? ids.typeError : null"
+            [aria-invalid]="!!fieldError('type')"
+            [value]="type()"
+            (valueChange)="setType($event)"
+          >
+            <div class="pp-payment-partial">
+              <hlm-radio value="partial">Thanh toán từng phần</hlm-radio>
+              <div class="pp-payment-amount">
+                <input
+                  hlmInput
+                  type="text"
+                  inputmode="numeric"
+                  autocomplete="off"
+                  class="pp-payment-input"
+                  aria-label="Số tiền thanh toán"
+                  placeholder="Nhập số tiền thanh toán"
+                  [value]="amountValue()"
+                  [disabled]="type() === 'full'"
+                  [forceInvalid]="!!fieldError('amount')"
+                  [attr.aria-invalid]="fieldError('amount') ? 'true' : null"
+                  [attr.aria-describedby]="fieldError('amount') ? ids.amountError : null"
+                  (input)="onAmountInput($event)"
+                />
+                @if (fieldError('amount'); as message) {
+                  <p class="pp-payment-error" [id]="ids.amountError">{{ message }}</p>
+                }
+              </div>
+            </div>
+            <hlm-radio value="full">Thanh toán tất cả</hlm-radio>
+          </hlm-radio-group>
+          @if (fieldError('type'); as message) {
+            <p class="pp-payment-error" [id]="ids.typeError">{{ message }}</p>
+          }
+        </div>
+
+        <div class="pp-payment-field">
+          <p class="pp-payment-label">
+            <span [id]="ids.paidAt">Thời gian thanh toán</span>
+            <span class="pp-payment-required" aria-hidden="true">*</span>
+          </p>
+          <div role="group" class="pp-payment-time" [attr.aria-labelledby]="ids.paidAt">
+            <hlm-date-picker
+              class="pp-payment-date"
+              aria-label="Ngày thanh toán"
+              calendarAriaLabel="Chọn ngày thanh toán"
+              [max]="maxDate()"
+              [date]="paidDate()"
+              [forceInvalid]="!!fieldError('paidAt')"
+              [aria-describedby]="fieldError('paidAt') ? ids.paidAtError : null"
+              (dateChange)="onDateChange($event)"
+            />
+            <input
+              hlmInput
+              type="time"
+              class="pp-payment-input pp-payment-clock"
+              aria-label="Giờ thanh toán"
+              [value]="paidTime()"
+              [forceInvalid]="!!fieldError('paidAt')"
+              [attr.aria-invalid]="fieldError('paidAt') ? 'true' : null"
+              [attr.aria-describedby]="fieldError('paidAt') ? ids.paidAtError : null"
+              (input)="onTimeInput($event)"
+            />
+          </div>
+          @if (fieldError('paidAt'); as message) {
+            <p class="pp-payment-error" [id]="ids.paidAtError">{{ message }}</p>
+          }
+        </div>
+      </form>
+    }
+    @default {
+      <div class="pp-dialog-body">
+        <div role="alert" class="pp-payment-banner">
+          <span>{{ loadError() }}</span>
+          @if (phase() === 'failed') {
+            <button
+              hlmBtn
+              variant="outline"
+              size="sm"
+              type="button"
+              class="pp-payment-banner-action"
+              (click)="load()"
+            >
+              Thử lại
+            </button>
+          }
+        </div>
+      </div>
+    }
+  }
+
+  <footer>
+    @if (phase() === 'rejected' || phase() === 'failed') {
+      <button
+        hlmBtn
+        variant="outline"
+        type="button"
+        class="pp-dialog-button pp-dialog-button-outline"
+        (click)="requestCancel()"
+      >
+        Đóng
+      </button>
+    } @else {
+      <button
+        hlmBtn
+        variant="outline"
+        type="button"
+        class="pp-dialog-button pp-dialog-button-outline"
+        [disabled]="saving()"
+        (click)="requestCancel()"
+      >
+        <img [src]="icons.cancel" alt="" width="20" height="20" />
+        Hủy
+      </button>
+      <button
+        hlmBtn
+        type="submit"
+        class="pp-dialog-button pp-payment-submit"
+        [attr.form]="ids.form"
+        [disabled]="phase() !== 'ready' || saving()"
+      >
+        <img [src]="icons.creditCardLarge" alt="" width="20" height="20" />
+        {{ submitLabel() }}
+      </button>
+    }
+  </footer>
+
+  @if (toast(); as message) {
+    <p class="pp-payment-toast" role="alert">{{ message }}</p>
+  }
+
+  @if (confirming()) {
+    <app-postpaid-confirm-dialog (confirmed)="confirmCancel()" (cancelled)="continueEditing()" />
+  }
+</dialog>

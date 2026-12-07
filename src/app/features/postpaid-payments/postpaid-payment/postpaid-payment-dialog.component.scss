@@ -1,0 +1,231 @@
+// Container 1714:20731: rộng 600, nền trắng, viền #e4e4e7, bo 12.
+dialog.pp-payment {
+  width: min(600px, calc(100% - 2rem));
+  border: 1px solid var(--pp-border-input);
+
+  > header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+  }
+
+  > footer {
+    justify-content: flex-end;
+  }
+}
+
+.pp-payment-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+
+  h2 {
+    min-width: 0;
+  }
+}
+
+// Subtext 1714:20742: 14px medium #a1a1aa.
+.pp-payment-range {
+  overflow: hidden;
+  color: var(--pp-text-subtle);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: -0.28px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+// Khối "Infomation" 1714:21131: ba nhóm cách nhau 20.
+.pp-payment-body {
+  gap: 20px;
+}
+
+.pp-payment-status {
+  color: var(--pp-text-muted);
+}
+
+// Tóm tắt 1714:21188.
+.pp-payment-summary {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 12px;
+  border: 1px solid var(--pp-border-input);
+  border-radius: 8px;
+  background: var(--pp-surface-muted);
+}
+
+.pp-payment-summary-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+
+  dt {
+    color: var(--pp-text-muted);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 16px;
+  }
+
+  dd {
+    margin: 0;
+    color: #171717;
+    font-size: 14px;
+    line-height: 1.4;
+    letter-spacing: -0.28px;
+    white-space: nowrap;
+  }
+
+  &[data-tone='paid'] dd {
+    color: var(--pp-primary);
+    font-weight: 600;
+  }
+
+  &[data-tone='remaining'] {
+    padding-top: 12px;
+    border-top: 1px dashed #dadce0;
+
+    dt {
+      font-size: 14px;
+      line-height: 1.4;
+      letter-spacing: -0.28px;
+    }
+
+    dd {
+      color: #3f3f46;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.036px;
+    }
+  }
+}
+
+// Text Input 1798:23897 và 1714:21134: nhãn 12px đậm #71717a, cách ô 4.
+.pp-payment-field {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.pp-payment-label {
+  color: var(--pp-text-muted);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.pp-payment-required {
+  margin-inline-start: 4px;
+  color: var(--pp-field-error);
+}
+
+// Radio 1798:23915: hai lựa chọn cách 16; ô tiền 1798:23918 thụt 24, cách radio 8.
+.pp-payment-types {
+  display: grid;
+  gap: 16px;
+}
+
+.pp-payment-partial {
+  display: grid;
+  gap: 8px;
+}
+
+.pp-payment-amount {
+  display: grid;
+  gap: 4px;
+  padding-inline-start: 24px;
+}
+
+// Input 1798:23919 và 1714:21137: cao 32, viền #e4e4e7, bo 8, chữ 14.
+.pp-payment-input[hlmInput] {
+  height: 32px;
+  padding: 0 12px;
+  border-color: var(--pp-border-input);
+  border-radius: 8px;
+  background: var(--pp-surface);
+  color: #09090b;
+  font-size: 14px;
+  line-height: 1.4;
+  letter-spacing: -0.28px;
+
+  &::placeholder {
+    color: var(--pp-text-subtle);
+  }
+
+  &:disabled {
+    opacity: 1;
+    background: var(--pp-surface-muted);
+    color: var(--pp-text-muted);
+  }
+}
+
+// K4: một group gồm ô ngày (date picker) và ô giờ; Figma chỉ vẽ ô ngày (D17).
+.pp-payment-time {
+  display: flex;
+  gap: 8px;
+}
+
+.pp-payment-date {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.pp-payment-clock[hlmInput] {
+  flex: 0 0 120px;
+  width: 120px;
+}
+
+.pp-payment-error {
+  color: var(--pp-field-error);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+// Banner lỗi chung theo 1799:18505 (D17).
+.pp-payment-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid var(--pp-danger-border);
+  border-radius: 8px;
+  background: var(--pp-danger-soft);
+  color: var(--pp-danger-text);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.pp-payment-banner-action[hlmBtn] {
+  flex: none;
+  border-color: var(--pp-danger-border);
+  color: var(--pp-danger-text);
+}
+
+// Nút 1714:20849: nền #2c8150, chữ trắng, icon CreditCard 20.
+.pp-payment-submit[hlmBtn] {
+  background: var(--pp-primary);
+  color: #fff;
+
+  &:hover {
+    background: var(--pp-primary-dark);
+  }
+}
+
+// Toast lỗi theo mẫu `postpaid-toast` của shell (SC-01); `fixed` trong dialog nên hiện trên lớp nền.
+.pp-payment-toast {
+  position: fixed;
+  top: 56px;
+  right: 16px;
+  max-width: min(440px, calc(100% - 32px));
+  padding: 10px 14px;
+  border: 1px solid var(--pp-danger-border);
+  border-radius: 8px;
+  background: var(--pp-danger-soft);
+  color: var(--pp-danger-text);
+  box-shadow: 0 6px 20px rgb(39 39 42 / 15%);
+  white-space: pre-line;
+}

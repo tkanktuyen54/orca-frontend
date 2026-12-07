@@ -1,0 +1,99 @@
+@if (loading()) {
+  <div class="detail-state" role="status">
+    <span class="skeleton" aria-hidden="true"></span>
+    <span class="skeleton short" aria-hidden="true"></span>
+    <span class="visually-hidden">Đang tải chi tiết kỳ…</span>
+  </div>
+} @else if (error()) {
+  <div class="detail-state detail-error" role="alert">
+    <p>{{ error() }}</p>
+    <button hlmBtn variant="outline" type="button" class="pp-action" (click)="retry()">
+      Thử lại
+    </button>
+  </div>
+} @else if (detail(); as current) {
+  <div class="detail-body">
+    @if (current.progress; as progress) {
+      <app-postpaid-progress [progress]="progress" />
+    }
+
+    <section class="detail-section">
+      <div class="section-head">
+        <h3 class="section-title" [id]="poTitleId">Đơn mua hàng trong kỳ</h3>
+        <span class="count">{{ current.purchaseOrderCount }} đơn</span>
+      </div>
+      <app-postpaid-po-table [orders]="current.purchaseOrders" [labelledBy]="poTitleId" />
+    </section>
+
+    @if (current.documents.length) {
+      <section class="detail-section">
+        <div class="section-head">
+          <h3 class="section-title" [id]="documentTitleId">Chứng từ</h3>
+          <span class="count">{{ current.documents.length }} chứng từ</span>
+        </div>
+        <app-postpaid-documents [documents]="current.documents" [labelledBy]="documentTitleId" />
+      </section>
+    }
+
+    @if (current.payments.length) {
+      <app-postpaid-payment-history
+        [payments]="current.payments"
+        (edit)="emit('updatePayment', current, $event.id)"
+      />
+    }
+  </div>
+
+  @if (canViewActivity() || rightActions().length) {
+    <div class="action-bar">
+      <div class="action-group">
+        @if (canViewActivity()) {
+          <button
+            hlmBtn
+            variant="outline"
+            type="button"
+            class="pp-action"
+            (click)="emit('viewActivity', current)"
+          >
+            <img [src]="icons.activity" alt="" width="14" height="14" />{{ labels.viewActivity }}
+          </button>
+        }
+      </div>
+      <div class="action-group">
+        @for (kind of rightActions(); track kind) {
+          @switch (kind) {
+            @case ('updateClosing') {
+              <button
+                hlmBtn
+                variant="outline"
+                type="button"
+                class="pp-action rounded"
+                (click)="emit(kind, current)"
+              >
+                <img [src]="icons.fileLockMuted" alt="" width="14" height="14" />{{
+                  labels.updateClosing
+                }}
+              </button>
+            }
+            @case ('recordPayment') {
+              <button
+                hlmBtn
+                type="button"
+                class="pp-action rounded primary"
+                (click)="emit(kind, current)"
+              >
+                <img [src]="icons.creditCard" alt="" width="14" height="14" />{{
+                  labels.recordPayment
+                }}
+              </button>
+            }
+            @case ('close') {
+              <button hlmBtn type="button" class="pp-action close" (click)="emit(kind, current)">
+                <img [src]="icons.fileLock" alt="" width="14" height="14" />{{ labels.close }}
+              </button>
+            }
+          }
+        }
+      </div>
+    </div>
+  }
+}
