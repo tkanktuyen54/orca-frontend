@@ -316,7 +316,7 @@ describe('PostpaidPaymentDialogComponent', () => {
     expect(host.saved).toEqual([mutation]);
   });
 
-  it('rejects a paid time after lookups.now and a missing date before sending', async () => {
+  it('rejects future, malformed and missing payment dates before sending', async () => {
     await open();
     await type(amount(), '1000000');
     await type(time(), '10:01');
@@ -329,10 +329,55 @@ describe('PostpaidPaymentDialogComponent', () => {
     await submit();
     expect(text(error())).toBe('Thời gian thanh toán không được sau thời điểm hiện tại.');
 
+    await type(date(), '31/02/2026');
+    await submit();
+    expect(text(error())).toBe('Ngày thanh toán không đúng định dạng dd/mm/yyyy.');
+
     await type(date(), '');
     await submit();
     expect(text(error())).toBe('Vui lòng chọn thời gian thanh toán.');
     http.expectNone(P + '/periods/7/payments');
+  });
+
+  it.each([
+    { mode: 'create', defaultDate: '15/04/2026', path: '/periods/7/payments', method: 'POST' },
+    { mode: 'update', defaultDate: '12/04/2026', path: '/periods/7/payments/5', method: 'PUT' },
+  ])('blocks a cleared date before blur and saves the replacement in $mode mode', async (test) => {
+    if (test.mode === 'create') await open();
+    else await open({ kind: 'payment', mode: 'update', periodId: 7, paymentId: 5 });
+    await type(amount(), '1000000');
+    expect(date().value).toBe(test.defaultDate);
+
+    await type(date(), '', false);
+    expect(date().value).toBe('');
+    await submit();
+
+    http.expectNone(P + test.path);
+    expect(dialog()?.open).toBe(true);
+    expect(date().value).toBe('');
+    expect(date().getAttribute('aria-invalid')).toBe('true');
+    expect(text(document.getElementById(date().getAttribute('aria-describedby') ?? ''))).toBe(
+      'Vui lòng chọn thời gian thanh toán.',
+    );
+    expect(host.closed).toBe(0);
+    expect(host.saved).toEqual([]);
+
+    await type(date(), '13/04/2026');
+    await type(time(), '08:45');
+    expect(date().hasAttribute('aria-invalid')).toBe(false);
+    await submit();
+
+    const req = http.expectOne(P + test.path);
+    expect(req.request.method).toBe(test.method);
+    expect(req.request.body).toEqual({
+      version: 3,
+      type: 'partial',
+      amount: 1000000,
+      paidAt: '2026-04-13T01:45:00.000Z',
+    });
+    req.flush({ isSuccess: true, data: mutation });
+    await settle();
+    expect(host.saved).toEqual([mutation]);
   });
 
   it('shows a rejected summary (K8) as a banner with only "Đóng" and closes without confirming', async () => {

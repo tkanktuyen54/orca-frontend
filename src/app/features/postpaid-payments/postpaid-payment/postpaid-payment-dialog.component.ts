@@ -347,6 +347,12 @@ export class PostpaidPaymentDialogComponent implements OnInit {
       if (code) errors.amount = [postpaidMessage(code)];
     }
 
+    // The picker can still hold the previous date until the input commits on blur.
+    if (!this.dateText().trim()) {
+      errors.paidAt = [postpaidMessage('Postpaid.PaidAtRequired')];
+      return errors;
+    }
+
     const dateError = this.picker()?.error();
     const paidAt = this.paidAt();
     const now = this.now();

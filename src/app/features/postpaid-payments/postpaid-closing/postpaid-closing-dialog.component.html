@@ -1,0 +1,173 @@
+<dialog
+  hlmNativeDialog
+  class="pp-dialog pp-closing"
+  [attr.aria-labelledby]="id + '-title'"
+  [attr.aria-busy]="pending() || saving() ? 'true' : null"
+  (dismissed)="requestCancel()"
+>
+  <header>
+    <h2 [id]="id + '-title'">{{ title() }}</h2>
+    <button
+      hlmBtn
+      variant="outline"
+      size="icon"
+      class="pp-dialog-close"
+      type="button"
+      aria-label="Đóng"
+      [disabled]="saving()"
+      (click)="requestCancel()"
+    >
+      <img [src]="icons.close" alt="" width="16" height="16" />
+    </button>
+  </header>
+
+  <form
+    class="pp-dialog-body"
+    novalidate
+    [id]="id + '-form'"
+    (submit)="$event.preventDefault(); save()"
+  >
+    @if (banner(); as current) {
+      <div role="alert" class="closing-banner">
+        <span>{{ current.message }}</span>
+        @if (current.reload) {
+          <button hlmBtn variant="outline" size="sm" type="button" (click)="load()">Tải lại</button>
+        }
+      </div>
+    }
+    @if (preview(); as data) {
+      <section class="closing-section" [attr.aria-labelledby]="id + '-time'">
+        <div class="closing-section-heading">
+          <img [src]="icons.idCard" alt="" width="20" height="20" />
+          <h3 [id]="id + '-time'">Thời gian kỳ chốt</h3>
+        </div>
+        <div class="closing-section-body closing-time">
+          <div class="closing-dates">
+            <div class="closing-date">
+              <label [for]="id + '-start'">Ngày bắt đầu</label>
+              <div class="closing-start">
+                <input
+                  hlmInput
+                  type="text"
+                  readonly
+                  aria-readonly="true"
+                  [id]="id + '-start'"
+                  [value]="businessDate(data.startDate)"
+                />
+                <img [src]="icons.calendarInput" alt="" width="16" height="16" />
+              </div>
+            </div>
+            <span class="closing-date-separator" aria-hidden="true">–</span>
+            <div class="closing-date">
+              <label [for]="id + '-end'">Ngày kết thúc <span aria-hidden="true">*</span></label>
+              <hlm-date-picker
+                [inputId]="id + '-end'"
+                [date]="endDate()"
+                [min]="data.minEndDate"
+                [max]="data.maxEndDate"
+                [disabled]="saving()"
+                [forceInvalid]="!!endDateError()"
+                [aria-describedby]="endDateError() ? id + '-end-error' : null"
+                calendarAriaLabel="Chọn ngày kết thúc"
+                (input)="endDateError.set(null)"
+                (dateChange)="updateDate($event)"
+              />
+              @if (endDateError(); as error) {
+                <p class="closing-field-error" [id]="id + '-end-error'" role="alert">{{ error }}</p>
+              }
+            </div>
+          </div>
+          <dl class="closing-due">
+            <dt>Thời hạn thanh toán</dt>
+            <dd>{{ pending() ? '…' : businessDate(data.dueDate) }}</dd>
+          </dl>
+        </div>
+      </section>
+
+      <section class="closing-section" [attr.aria-labelledby]="id + '-orders'">
+        <div class="closing-section-heading">
+          <img [src]="icons.fileContract" alt="" width="20" height="20" />
+          <h3 [id]="id + '-orders'">Đơn mua hàng</h3>
+          <span class="closing-order-count">{{ data.purchaseOrderCount }} đơn hàng</span>
+        </div>
+        <div class="closing-section-body">
+          @if (pending()) {
+            <p role="status" class="closing-loading">Đang tải đơn mua hàng…</p>
+          }
+          <app-postpaid-po-table
+            mode="dialog"
+            [orders]="data.purchaseOrders"
+            [totalAmount]="data.totalAmount"
+            [loading]="pending()"
+            [labelledBy]="id + '-orders'"
+          />
+        </div>
+      </section>
+
+      @if (uploadRules(); as rules) {
+        <section class="closing-section" [attr.aria-labelledby]="id + '-documents'">
+          <div class="closing-section-heading">
+            <img [src]="icons.fileContract" alt="" width="20" height="20" />
+            <h3 [id]="id + '-documents'">Bảng kê</h3>
+          </div>
+          <div class="closing-section-body">
+            <app-postpaid-closing-upload
+              [initialDocuments]="initial()?.documents ?? []"
+              [limits]="rules"
+              [disabled]="saving()"
+              (changed)="documentsError.set(null)"
+            />
+            @if (documentsError(); as error) {
+              <p class="closing-field-error" role="alert">{{ error }}</p>
+            }
+          </div>
+        </section>
+      }
+    } @else if (pending()) {
+      <p role="status" class="closing-loading">Đang tải…</p>
+    }
+  </form>
+
+  <footer>
+    @if (preview()) {
+      <button
+        hlmBtn
+        variant="outline"
+        class="pp-dialog-button pp-dialog-button-outline"
+        type="button"
+        [disabled]="saving()"
+        (click)="requestCancel()"
+      >
+        <img [src]="icons.cancel" alt="" width="20" height="20" />
+        Hủy
+      </button>
+      <button
+        hlmBtn
+        type="submit"
+        class="pp-dialog-button closing-submit"
+        [attr.form]="id + '-form'"
+        [disabled]="submitDisabled()"
+      >
+        <img [src]="icons.fileLockLarge" alt="" width="20" height="20" />
+        {{ submitLabel() }}
+      </button>
+    } @else {
+      <button
+        hlmBtn
+        variant="outline"
+        class="pp-dialog-button pp-dialog-button-outline"
+        type="button"
+        (click)="requestCancel()"
+      >
+        Đóng
+      </button>
+    }
+  </footer>
+
+  @if (toast(); as message) {
+    <p role="alert" class="closing-toast">{{ message }}</p>
+  }
+  @if (confirming()) {
+    <app-postpaid-confirm-dialog (cancelled)="confirming.set(false)" (confirmed)="closed.emit()" />
+  }
+</dialog>

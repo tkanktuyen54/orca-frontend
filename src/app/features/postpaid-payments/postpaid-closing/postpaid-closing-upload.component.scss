@@ -1,0 +1,58 @@
+:host {
+  display: grid;
+  gap: 12px;
+}
+
+.closing-upload[hlmBtn] {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  width: 100%;
+  height: auto;
+  min-height: 112px;
+  padding: 14px 12px;
+  border: 1px dashed var(--pp-border);
+  border-radius: 8px;
+  background: var(--pp-surface-muted);
+  color: #3f3f46;
+  font-size: 14px;
+  font-weight: 600;
+
+  &:not(:disabled):hover {
+    background: var(--pp-primary-soft);
+  }
+
+  img {
+    margin-bottom: 4px;
+  }
+
+  small {
+    color: #737b91;
+    font-size: 11px;
+    font-weight: 400;
+  }
+}
+
+.upload-error {
+  color: var(--pp-field-error);
+  font-size: 12px;
+}
+
+.upload-jobs {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    border: 1px solid var(--pp-border-input);
+    border-radius: 8px;
+    overflow-wrap: anywhere;
+  }
+}

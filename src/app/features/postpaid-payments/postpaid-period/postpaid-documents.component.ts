@@ -49,7 +49,7 @@ import { POSTPAID_ICONS, PostpaidDocument } from '../postpaid.model';
               size="icon-xs"
               type="button"
               class="doc-action"
-              [attr.aria-label]="'Bỏ file ' + document.fileName"
+              [attr.aria-label]="removeButtonLabel() + ' ' + document.fileName"
               [disabled]="disabled()"
               (click)="remove.emit(document)"
             >
@@ -168,6 +168,7 @@ export class PostpaidDocumentListComponent {
   readonly documents = input.required<readonly PostpaidDocument[]>();
   /** Hiện nút "Bỏ file {tên}" phát `remove`; mặc định `false` (thẻ kỳ chỉ cho tải). */
   readonly removable = input(false);
+  readonly removeButtonLabel = input('Bỏ file');
   /** Khoá nút bỏ file, ví dụ khi modal đang lưu. */
   readonly disabled = input(false);
   readonly labelledBy = input<string | null>(null);

@@ -1,0 +1,62 @@
+<input
+  #filePicker
+  type="file"
+  multiple
+  hidden
+  [attr.accept]="accept()"
+  [disabled]="disabled()"
+  (change)="selectFiles(filePicker)"
+/>
+<button
+  hlmBtn
+  variant="outline"
+  type="button"
+  class="closing-upload"
+  [disabled]="disabled()"
+  (click)="filePicker.click()"
+  (dragover)="$event.preventDefault()"
+  (drop)="dropFiles($event)"
+>
+  <img [src]="icons.upload" alt="" width="28" height="28" />
+  <span>Tải file lên</span>
+  <small>{{ hint() }}</small>
+</button>
+
+@if (error(); as message) {
+  <p class="upload-error" role="alert">{{ message }}</p>
+}
+@if (jobs().length) {
+  <ul class="upload-jobs" aria-label="File đang tải hoặc gặp lỗi">
+    @for (job of jobs(); track job.id) {
+      <li>
+        <span>{{ job.file.name }}</span>
+        @if (job.error; as message) {
+          <span class="upload-error" role="alert">{{ message }}</span>
+          <button
+            hlmBtn
+            variant="ghost"
+            size="icon-xs"
+            type="button"
+            [attr.aria-label]="'Xoá ' + job.file.name"
+            [disabled]="disabled()"
+            (click)="removeFailedJob(job.id)"
+          >
+            <img [src]="icons.cancel" alt="" width="16" height="16" />
+          </button>
+        } @else {
+          <span role="status">Đang tải…</span>
+        }
+      </li>
+    }
+  </ul>
+}
+@if (documents().length) {
+  <app-postpaid-documents
+    label="Bảng kê"
+    removeButtonLabel="Xoá"
+    [documents]="documents()"
+    [removable]="true"
+    [disabled]="disabled()"
+    (remove)="remove($event)"
+  />
+}
