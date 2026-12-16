@@ -1,0 +1,735 @@
+<app-purchase-shell
+  [actorName]="lookups()?.actor?.fullName ?? null"
+  [title]="tab() === 'orders' ? 'Đơn mua dầu' : 'Mua dầu'"
+>
+  <nav
+    class="list-tabs flex h-11 shrink-0 border-b border-pu-200 bg-white px-4"
+    aria-label="Mua dầu"
+  >
+    <button
+      type="button"
+      class="list-tab"
+      [attr.aria-pressed]="tab() === 'orders'"
+      (click)="changeTab('orders')"
+    >
+      Đơn mua
+    </button>
+    <button
+      type="button"
+      class="list-tab"
+      [attr.aria-pressed]="tab() === 'plans'"
+      (click)="changeTab('plans', view())"
+    >
+      Kế hoạch mua
+    </button>
+  </nav>
+
+  @if (lookupError()) {
+    <section class="pu-message" role="alert">
+      <p>{{ lookupError() }}</p>
+      <button type="button" class="tool" (click)="loadLookups()">Thử lại</button>
+    </section>
+  } @else if (!lookups()) {
+    <p class="pu-message" role="status">Đang tải quyền truy cập…</p>
+  } @else if (!lookups()!.permissions.view) {
+    <p class="pu-message" role="alert">Bạn không có quyền xem chức năng mua dầu.</p>
+  } @else {
+    <section
+      class="list-card @container mx-4 my-4 flex min-h-0 flex-col overflow-hidden rounded-[12px] bg-white inset-ring inset-ring-[#e8eaed] max-md:mx-2"
+      [attr.aria-label]="
+        tab() === 'orders' ? 'Danh sách đơn mua dầu' : 'Danh sách kế hoạch mua dầu'
+      "
+    >
+      @if (tab() === 'plans') {
+        <nav
+          class="sub-tabs flex h-11 shrink-0 border-b border-pu-200 px-4"
+          aria-label="Kế hoạch mua dầu"
+        >
+          <button
+            type="button"
+            class="sub-tab"
+            [attr.aria-pressed]="view() === 'official'"
+            (click)="changeTab('plans', 'official')"
+          >
+            Chính thức
+          </button>
+          @if (canSeeRequests()) {
+            <button
+              type="button"
+              class="sub-tab"
+              [attr.aria-pressed]="view() === 'requests'"
+              (click)="changeTab('plans', 'requests')"
+            >
+              Chờ duyệt
+              @if (pendingCount(); as count) {
+                <span
+                  class="tab-count inline-grid h-[18px] min-w-[18px] place-items-center rounded-full bg-pu-danger px-1 text-[11px] leading-none font-semibold text-white"
+                  [attr.aria-label]="count + ' yêu cầu chờ phê duyệt'"
+                  >{{ count }}</span
+                >
+              }
+            </button>
+          }
+        </nav>
+      }
+
+      <div class="toolbar flex shrink-0 flex-wrap items-center gap-3 p-4 max-sm:gap-2 max-sm:p-3">
+        <label class="search">
+          <img src="purchase-plans/search.svg" alt="" width="16" height="16" />
+          <input
+            type="search"
+            placeholder="Tìm kiếm..."
+            aria-label="Tìm kiếm"
+            [value]="searchText()"
+            (input)="typeSearch($any($event.target).value)"
+          />
+          <img
+            class="search-info"
+            src="purchase-plans/info.svg"
+            alt=""
+            width="16"
+            height="16"
+            [title]="searchHint()"
+          />
+        </label>
+        <div class="menu-anchor">
+          <button
+            type="button"
+            class="tool"
+            [attr.aria-expanded]="menu() === 'group'"
+            (click)="toggleMenu('group')"
+          >
+            <img src="purchase-plans/list-bullets.svg" alt="" />Nhóm
+          </button>
+          @if (menu() === 'group') {
+            <div class="menu" role="menu" aria-label="Nhóm theo">
+              @for (option of groupOptions; track option.key) {
+                <button
+                  type="button"
+                  role="menuitemradio"
+                  [attr.aria-checked]="group() === option.key"
+                  (click)="group.set(option.key); menu.set(null)"
+                >
+                  {{ option.label }}
+                </button>
+              }
+            </div>
+          }
+        </div>
+        <button
+          type="button"
+          class="tool"
+          [attr.aria-pressed]="showFilters()"
+          (click)="showFilters.set(!showFilters())"
+        >
+          <img src="purchase-plans/funnel.svg" alt="" />Bộ lọc
+        </button>
+        <button type="button" class="tool" [disabled]="exportBusy()" (click)="export()">
+          <img src="purchase-plans/export.svg" alt="" />Export
+        </button>
+        <div class="menu-anchor">
+          <button
+            type="button"
+            class="tool"
+            [attr.aria-expanded]="menu() === 'columns'"
+            (click)="toggleMenu('columns')"
+          >
+            <img src="purchase-plans/gear-six.svg" alt="" />Tùy chỉnh
+          </button>
+          @if (menu() === 'columns') {
+            <div class="menu" role="menu" aria-label="Cột hiển thị">
+              @for (column of allColumns(); track column.key) {
+                <label class="menu-check">
+                  <input
+                    type="checkbox"
+                    [checked]="column.fixed || isVisible(column.key)"
+                    [disabled]="column.fixed"
+                    (change)="toggleColumn(column.key)"
+                  />
+                  {{ column.label }}
+                </label>
+              }
+            </div>
+          }
+        </div>
+        <span class="flex-1"></span>
+        @if (kind() === 'requests' && canApprove() && selected().length) {
+          <button
+            type="button"
+            class="tool danger"
+            (click)="bulkError.set(null); bulkRejecting.set(true)"
+          >
+            Từ chối ({{ selected().length }})
+          </button>
+        }
+        @if (canCreate()) {
+          <button type="button" class="create" (click)="create()">
+            <img src="purchase-plans/plus-white.svg" alt="" width="14" height="14" />Tạo mới
+          </button>
+        }
+      </div>
+
+      <div class="table-scroll min-h-0 overflow-auto" [attr.aria-busy]="loading()">
+        <table
+          class="list-table @min-[1400px]:[&_th[data-column=status]]:w-40 @min-[1400px]:[&_th[data-column=totalAmount]]:w-[200px]"
+          [attr.data-kind]="kind()"
+          [class.with-selection]="kind() === 'requests' && canApprove()"
+        >
+          <thead>
+            <tr>
+              @if (kind() === 'requests' && canApprove()) {
+                <th class="check">
+                  <hlm-checkbox
+                    aria-label="Chọn tất cả yêu cầu chờ phê duyệt"
+                    [checked]="allSelected()"
+                    [disabled]="!selectable().length"
+                    (checkedChange)="toggleAll($event)"
+                  />
+                </th>
+              }
+              @for (column of columns(); track column.key) {
+                <th
+                  scope="col"
+                  [class]="columnWidths()[column.key] ?? ''"
+                  [class.end]="column.align === 'end'"
+                  [attr.data-column]="column.key"
+                >
+                  <span class="th">
+                    <span class="th-label">{{ column.label }}</span>
+                    @if (column.filter) {
+                      <img
+                        class="th-caret"
+                        src="purchase-plans/caret-down.svg"
+                        alt=""
+                        width="12"
+                        height="12"
+                      />
+                    }
+                  </span>
+                </th>
+              }
+              @if (kind() !== 'plans') {
+                <th class="actions"><span class="sr-only">Thao tác</span></th>
+              }
+            </tr>
+            @if (showFilters()) {
+              <tr class="filter-row">
+                @if (kind() === 'requests' && canApprove()) {
+                  <th class="check"></th>
+                }
+                @for (column of columns(); track column.key) {
+                  <th [attr.data-column]="column.key">
+                    @switch (column.filter) {
+                      @case ('search') {
+                        <input
+                          class="filter-input filter-code"
+                          placeholder="Nhập mã"
+                          aria-label="Lọc theo mã"
+                          [value]="searchText()"
+                          (input)="typeSearch($any($event.target).value)"
+                        />
+                      }
+                      @case ('status') {
+                        <select
+                          class="pu-select filter-input"
+                          aria-label="Lọc theo trạng thái"
+                          [value]="filter().status ?? ''"
+                          (change)="updateFilter({ status: $any($event.target).value || null })"
+                        >
+                          <option value="">Trạng thái</option>
+                          @for (status of statusOptions(); track status) {
+                            <option [value]="status" [selected]="filter().status === status">
+                              {{ $any(statusLabels)[status] }}
+                            </option>
+                          }
+                        </select>
+                      }
+                      @case ('supplier') {
+                        <select
+                          class="pu-select filter-input"
+                          aria-label="Lọc theo nhà cung cấp"
+                          (change)="
+                            updateFilter({ supplierId: numberOrNull($any($event.target).value) })
+                          "
+                        >
+                          <option value="">Chọn nhà cung cấp</option>
+                          @for (supplier of suppliers(); track supplier.id) {
+                            <option
+                              [value]="supplier.id"
+                              [selected]="filter().supplierId === supplier.id"
+                            >
+                              {{ supplier.code }} - {{ supplier.name }}
+                            </option>
+                          }
+                        </select>
+                      }
+                      @case ('responsible') {
+                        <select
+                          class="pu-select filter-input"
+                          aria-label="Lọc theo người phụ trách"
+                          (change)="
+                            updateFilter({ responsibleId: numberOrNull($any($event.target).value) })
+                          "
+                        >
+                          <option value="">Chọn người phụ trách</option>
+                          @for (employee of employees(); track employee.id) {
+                            <option
+                              [value]="employee.id"
+                              [selected]="filter().responsibleId === employee.id"
+                            >
+                              {{ employee.fullName }}
+                            </option>
+                          }
+                        </select>
+                      }
+                      @case ('total') {
+                        <div class="range flex items-center gap-1.5 text-pu-400">
+                          <input
+                            class="filter-input"
+                            inputmode="numeric"
+                            placeholder="đ"
+                            aria-label="Thành tiền từ"
+                            [value]="filter().totalMin ?? ''"
+                            (change)="
+                              updateFilter({ totalMin: numberOrNull($any($event.target).value) })
+                            "
+                          />
+                          <span>–</span>
+                          <input
+                            class="filter-input"
+                            inputmode="numeric"
+                            placeholder="đ"
+                            aria-label="Thành tiền đến"
+                            [value]="filter().totalMax ?? ''"
+                            (change)="
+                              updateFilter({ totalMax: numberOrNull($any($event.target).value) })
+                            "
+                          />
+                        </div>
+                      }
+                      @case ('created') {
+                        <div class="date-range">
+                          <input
+                            class="date-input"
+                            placeholder="Bắt đầu"
+                            aria-label="Ngày tạo từ"
+                            [type]="filter().createdFrom ? 'date' : 'text'"
+                            [value]="filter().createdFrom ?? ''"
+                            (focus)="$any($event.target).type = 'date'"
+                            (change)="
+                              updateFilter({ createdFrom: $any($event.target).value || null })
+                            "
+                          />
+                          <img src="purchase-plans/swap-right.svg" alt="" width="16" height="16" />
+                          <input
+                            class="date-input"
+                            placeholder="Kết thúc"
+                            aria-label="Ngày tạo đến"
+                            [type]="filter().createdTo ? 'date' : 'text'"
+                            [value]="filter().createdTo ?? ''"
+                            (focus)="$any($event.target).type = 'date'"
+                            (change)="
+                              updateFilter({ createdTo: $any($event.target).value || null })
+                            "
+                          />
+                          <img
+                            src="purchase-plans/calendar-blank.svg"
+                            alt=""
+                            width="16"
+                            height="16"
+                          />
+                        </div>
+                      }
+                      @case ('required') {
+                        <div class="date-range">
+                          <input
+                            class="date-input"
+                            placeholder="Bắt đầu"
+                            aria-label="Cần nhập hàng từ"
+                            [type]="filter().requiredFrom ? 'date' : 'text'"
+                            [value]="filter().requiredFrom ?? ''"
+                            (focus)="$any($event.target).type = 'date'"
+                            (change)="
+                              updateFilter({ requiredFrom: $any($event.target).value || null })
+                            "
+                          />
+                          <img src="purchase-plans/swap-right.svg" alt="" width="16" height="16" />
+                          <input
+                            class="date-input"
+                            placeholder="Kết thúc"
+                            aria-label="Cần nhập hàng đến"
+                            [type]="filter().requiredTo ? 'date' : 'text'"
+                            [value]="filter().requiredTo ?? ''"
+                            (focus)="$any($event.target).type = 'date'"
+                            (change)="
+                              updateFilter({ requiredTo: $any($event.target).value || null })
+                            "
+                          />
+                          <img
+                            src="purchase-plans/calendar-blank.svg"
+                            alt=""
+                            width="16"
+                            height="16"
+                          />
+                        </div>
+                      }
+                    }
+                  </th>
+                }
+                @if (kind() !== 'plans') {
+                  <th></th>
+                }
+              </tr>
+            }
+          </thead>
+          <tbody>
+            @if (loading() && !rows().length) {
+              @for (skeleton of [1, 2, 3, 4, 5]; track skeleton) {
+                <tr class="skeleton" aria-hidden="true">
+                  <td [attr.colspan]="columns().length + 2">
+                    <span
+                      class="block h-5 rounded-[6px] bg-pu-100 motion-safe:animate-pulse"
+                    ></span>
+                  </td>
+                </tr>
+              }
+            } @else if (loadError()) {
+              <tr>
+                <td [attr.colspan]="columns().length + 2">
+                  <div class="pu-message" role="alert">
+                    <p>{{ loadError() }}</p>
+                    <button type="button" class="tool" (click)="updateFilter({})">Thử lại</button>
+                  </div>
+                </td>
+              </tr>
+            } @else if (!rows().length) {
+              <tr>
+                <td [attr.colspan]="columns().length + 2">
+                  <div class="pu-message empty">
+                    @if (hasFilters()) {
+                      <p>Không tìm thấy kết quả phù hợp</p>
+                      <button type="button" class="tool" (click)="clearFilters()">
+                        Xoá bộ lọc
+                      </button>
+                    } @else {
+                      <p>
+                        {{
+                          kind() === 'orders'
+                            ? 'Chưa có đơn mua dầu nào'
+                            : 'Chưa có kế hoạch mua dầu nào'
+                        }}
+                      </p>
+                      @if (canCreate()) {
+                        <button type="button" class="create" (click)="create()">
+                          <img
+                            src="purchase-plans/plus-white.svg"
+                            alt=""
+                            width="14"
+                            height="14"
+                          />Tạo mới
+                        </button>
+                      }
+                    }
+                  </div>
+                </td>
+              </tr>
+            } @else {
+              @for (group of groups(); track group.label) {
+                @if (group.label) {
+                  <tr
+                    class="group-row bg-pu-page text-left text-[13px] font-semibold text-pu-600 [&>th]:border-t [&>th]:border-pu-200 [&>th]:px-4 [&>th]:py-2"
+                  >
+                    <th [attr.colspan]="columns().length + 2" scope="rowgroup">
+                      {{ group.label }} ({{ group.rows.length }})
+                    </th>
+                  </tr>
+                }
+                @for (row of group.rows; track row.id) {
+                  <tr
+                    class="data-row cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-pu-active"
+                    tabindex="0"
+                    (click)="openRow(row)"
+                    (keydown.enter)="openRow(row)"
+                  >
+                    @if (kind() === 'requests' && canApprove()) {
+                      <td
+                        class="check"
+                        (click)="$event.stopPropagation()"
+                        (keydown.enter)="$event.stopPropagation()"
+                      >
+                        <hlm-checkbox
+                          [aria-label]="'Chọn ' + (row.code ?? 'bản nháp')"
+                          [checked]="selected().includes(row.id)"
+                          [disabled]="!selectable().includes(row.id)"
+                          (checkedChange)="toggleRow(row.id, $event)"
+                        />
+                      </td>
+                    }
+                    @for (column of columns(); track column.key) {
+                      <td [class.end]="column.align === 'end'" [attr.data-column]="column.key">
+                        @switch (column.key) {
+                          @case ('code') {
+                            <strong class="code font-semibold text-pu-900">{{
+                              row.code ?? 'Bản nháp'
+                            }}</strong>
+                          }
+                          @case ('status') {
+                            <app-purchase-status-tag [status]="rowStatus(row)" [compact]="true" />
+                          }
+                          @case ('suppliers') {
+                            <div class="chips flex gap-2">
+                              @for (
+                                supplier of asRequest(row).suppliers.slice(0, 2);
+                                track supplier.id
+                              ) {
+                                <span
+                                  class="chip inline-flex max-w-[116px] items-center gap-2 rounded-[6px] border border-pu-200 p-0.5 pr-2 text-xs font-medium"
+                                  [title]="supplier.name"
+                                >
+                                  <span
+                                    class="chip-mark inline-grid size-5 shrink-0 place-items-center rounded-[4px] bg-pu-active text-xs font-bold text-white"
+                                    >{{ mark(supplier.name) }}</span
+                                  >
+                                  <span class="truncate">{{ supplier.name }}</span>
+                                </span>
+                              }
+                              @if (asRequest(row).suppliers.length > 2) {
+                                <span
+                                  class="chip more rounded-[6px] border border-pu-200 px-2 py-1 text-xs font-medium text-pu-500"
+                                  >+{{ asRequest(row).suppliers.length - 2 }}</span
+                                >
+                              }
+                            </div>
+                          }
+                          @case ('supplier') {
+                            @if (supplierOf(row); as supplier) {
+                              @if (kind() === 'plans') {
+                                <span
+                                  class="chip inline-flex max-w-[200px] items-center gap-2 rounded-[6px] border border-[#c6e3cd] bg-[#f1f7f3] p-0.5 pr-2 align-middle text-xs font-medium text-pu-primary"
+                                  [title]="supplier.code + ' - ' + supplier.companyName"
+                                >
+                                  <span
+                                    class="chip-mark inline-grid size-5 shrink-0 place-items-center rounded-[4px] bg-pu-active text-xs font-bold text-white"
+                                    >{{ mark(supplier.name) }}</span
+                                  >
+                                  <span class="truncate">{{ supplier.name }}</span>
+                                </span>
+                              } @else {
+                                <div class="supplier-cell flex items-center gap-2">
+                                  <span
+                                    class="chip-mark grid size-8 shrink-0 place-items-center rounded-[6px] bg-pu-active text-sm font-bold text-white"
+                                    >{{ mark(supplier.name) }}</span
+                                  >
+                                  <span
+                                    ><strong>{{ supplier.name }}</strong
+                                    ><small [title]="supplier.companyName"
+                                      >{{ supplier.code }} - {{ supplier.companyName }}</small
+                                    ></span
+                                  >
+                                </div>
+                              }
+                            }
+                          }
+                          @case ('quantityLiters') {
+                            {{ number($any(row).quantityLiters) }}
+                          }
+                          @case ('listedPricePerLiter') {
+                            {{ number($any(row).listedPricePerLiter) }} đ/L
+                          }
+                          @case ('totalAmount') {
+                            <strong>{{ money($any(row).totalAmount) }}</strong>
+                          }
+                          @case ('responsible') {
+                            @if (row.responsible; as person) {
+                              <div class="person flex items-center gap-2">
+                                <span class="pu-avatar md">{{ initials(person.fullName) }}</span>
+                                <span
+                                  ><strong>{{ person.fullName }}</strong
+                                  ><small>{{ person.code }}</small></span
+                                >
+                              </div>
+                            } @else {
+                              –
+                            }
+                          }
+                          @case ('createdBy') {
+                            {{ asRequest(row).createdBy.fullName }}
+                          }
+                          @case ('createdAt') {
+                            {{ dateTime($any(row).createdAt ?? $any(row).orderedAt) }}
+                          }
+                          @case ('requiredAt') {
+                            {{ dateTime($any(row).requiredAt) }}
+                          }
+                          @case ('orderedAt') {
+                            {{ dateTime($any(row).orderedAt) }}
+                          }
+                          @case ('planCode') {
+                            {{ asOrder(row).planCode }}
+                          }
+                        }
+                      </td>
+                    }
+                    @if (kind() !== 'plans') {
+                      <td
+                        class="actions"
+                        (click)="$event.stopPropagation()"
+                        (keydown.enter)="$event.stopPropagation()"
+                      >
+                        <div class="row-actions flex items-center justify-end gap-3">
+                          @for (action of rowIcons(row); track action.key) {
+                            <button
+                              type="button"
+                              class="icon-action grid size-7 cursor-pointer place-items-center rounded border p-[3px] data-[tone=neutral]:border-[#f1f3f4] data-[tone=neutral]:bg-[#f8f9fa] data-[tone=danger]:border-[#ffe0e0] data-[tone=danger]:bg-[#fff0f0] data-[tone=primary]:border-[#e3f0e6] data-[tone=primary]:bg-[#f1f7f3] data-[tone=warning]:border-[#fff8cc] data-[tone=warning]:bg-[#fffce6]"
+                              [attr.data-tone]="action.tone"
+                              [attr.aria-label]="action.label + ' ' + (row.code ?? 'bản nháp')"
+                              [title]="action.label"
+                              (click)="runRowAction(row, action.key)"
+                            >
+                              <img [src]="action.icon" alt="" width="20" height="20" />
+                            </button>
+                          }
+                          @if (rowMenu(row).length) {
+                            <span class="pu-menu-anchor">
+                              <button
+                                type="button"
+                                class="icon-action grid size-7 cursor-pointer place-items-center rounded border border-[#f1f3f4] bg-[#f8f9fa] p-[3px]"
+                                data-tone="neutral"
+                                [attr.aria-label]="'Thao tác khác ' + (row.code ?? 'bản nháp')"
+                                [attr.aria-expanded]="rowMenuOpen() === row.id"
+                                (click)="rowMenuOpen.set(rowMenuOpen() === row.id ? null : row.id)"
+                              >
+                                <img
+                                  src="purchase-plans/dots-three.svg"
+                                  alt=""
+                                  width="20"
+                                  height="20"
+                                />
+                              </button>
+                              @if (rowMenuOpen() === row.id) {
+                                <span class="pu-menu" role="menu">
+                                  @for (item of rowMenu(row); track item.key) {
+                                    <button
+                                      type="button"
+                                      role="menuitem"
+                                      [class.danger]="item.key === 'delete'"
+                                      (click)="rowMenuOpen.set(null); runRowAction(row, item.key)"
+                                    >
+                                      {{ item.label }}
+                                    </button>
+                                  }
+                                </span>
+                              }
+                            </span>
+                          }
+                        </div>
+                      </td>
+                    }
+                  </tr>
+                }
+              }
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <footer
+        class="pager flex shrink-0 flex-wrap items-center justify-between gap-3 border-t border-pu-200 p-4 pt-6 text-xs text-pu-600 max-sm:p-2"
+      >
+        <label
+          >Hiển thị
+          <select
+            class="pu-select page-size"
+            aria-label="Số bản ghi mỗi trang"
+            (change)="changePageSize($any($event.target).value)"
+          >
+            @for (size of pageSizes; track size) {
+              <option [value]="size" [selected]="size === pageSize()">{{ size }}</option>
+            }
+          </select>
+          bản ghi trên {{ pageCount() }} trang</label
+        >
+        <nav class="pages flex flex-wrap gap-1.5" aria-label="Phân trang">
+          <button
+            type="button"
+            class="page"
+            aria-label="Trang trước"
+            [disabled]="page() === 1"
+            (click)="goToPage(page() - 1)"
+          >
+            <img src="purchase-plans/caret-left.svg" alt="" width="14" height="14" />
+          </button>
+          @for (item of pages(); track $index) {
+            @if (item === null) {
+              <span class="page gap">…</span>
+            } @else {
+              <button
+                type="button"
+                class="page"
+                [attr.aria-current]="item === page() ? 'page' : null"
+                (click)="goToPage(item)"
+              >
+                {{ item }}
+              </button>
+            }
+          }
+          <button
+            type="button"
+            class="page"
+            aria-label="Trang sau"
+            [disabled]="page() === pageCount()"
+            (click)="goToPage(page() + 1)"
+          >
+            <img src="purchase-plans/caret-right.svg" alt="" width="14" height="14" />
+          </button>
+        </nav>
+      </footer>
+    </section>
+  }
+
+  @if (bulkRejecting()) {
+    <app-purchase-reject-dialog
+      [count]="selected().length"
+      [busy]="bulkBusy()"
+      [serverError]="bulkError()"
+      (confirmed)="confirmBulkReject($event)"
+      (cancelled)="bulkRejecting.set(false)"
+    />
+  }
+  @if (rowRejecting(); as row) {
+    <app-purchase-reject-dialog
+      [busy]="rowBusy()"
+      [serverError]="rowError()"
+      (confirmed)="confirmRowReject(row, $event)"
+      (cancelled)="rowRejecting.set(null)"
+    />
+  }
+  @if (rowConfirm(); as pending) {
+    <app-purchase-confirm-dialog
+      [title]="pending.action === 'delete' ? 'Xoá yêu cầu' : 'Thu hồi kế hoạch mua dầu'"
+      [message]="
+        pending.action === 'delete'
+          ? 'Bạn có chắc muốn xoá yêu cầu kế hoạch mua dầu này?'
+          : 'Bạn có chắc muốn thu hồi kế hoạch mua dầu này?'
+      "
+      [confirmLabel]="pending.action === 'delete' ? 'Xoá' : 'Thu hồi'"
+      [busy]="rowBusy()"
+      (confirmed)="confirmRowAction()"
+      (cancelled)="rowConfirm.set(null)"
+    />
+  }
+  @if (cancelling(); as order) {
+    <app-purchase-confirm-dialog
+      title="Huỷ đơn mua dầu"
+      [message]="
+        'Bạn có chắc muốn huỷ đơn mua dầu ' +
+        order.code +
+        '? Kế hoạch mua dầu liên kết cũng sẽ chuyển sang trạng thái Đã huỷ. Hành động không thể hoàn tác.'
+      "
+      confirmLabel="Huỷ đơn"
+      [busy]="cancelBusy()"
+      (confirmed)="confirmCancel()"
+      (cancelled)="cancelling.set(null)"
+    />
+  }
+</app-purchase-shell>

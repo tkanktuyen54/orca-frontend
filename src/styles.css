@@ -8,6 +8,78 @@
 @import '@fontsource-variable/inter';
 @import './app/components/dialog/hlm-native-dialog.css';
 
+/* Purchase frames 5167:21487 and 394:10387. Keep Nova's global palette intact. */
+@theme static {
+  --font-purchase: 'Inter Variable', 'Inter', sans-serif;
+  --color-pu-page: #f9f9fb;
+  --color-pu-50: #fafafa;
+  --color-pu-100: #f4f4f5;
+  --color-pu-200: #e4e4e7;
+  --color-pu-300: #d4d4d8;
+  --color-pu-400: #a1a1aa;
+  --color-pu-500: #71717a;
+  --color-pu-600: #52525b;
+  --color-pu-800: #27272a;
+  --color-pu-900: #09090b;
+  --color-pu-primary: #2e7449;
+  --color-pu-active: #39995f;
+  --color-pu-action: #2c8150;
+  --color-pu-success: #00984a;
+  --color-pu-danger: #d60606;
+  --color-pu-info: #3374de;
+  --shadow-pu-card: 0 -1px 20px #74747414;
+}
+
+/* Projected controls share one Tailwind definition across the four flow templates. */
+@layer components {
+  app-purchase-flow {
+    .pu-title {
+      @apply grid gap-2;
+
+      &.inline-code {
+        @apply flex flex-wrap items-center;
+      }
+
+      .pu-title-row {
+        @apply flex flex-wrap items-center gap-1.5;
+      }
+
+      h1 {
+        @apply text-xl leading-7 font-bold tracking-[-0.02em] text-pu-800;
+      }
+
+      p {
+        @apply text-sm leading-[1.4] font-medium text-pu-400;
+      }
+    }
+
+    .pu-btn {
+      @apply inline-flex h-10 cursor-pointer items-center justify-center gap-1.5 rounded-[8px] border border-transparent pr-4 pl-3 text-sm leading-[1.4] font-bold whitespace-nowrap;
+      @apply focus-visible:outline-3 focus-visible:outline-offset-1 focus-visible:outline-pu-action/30 disabled:cursor-not-allowed disabled:opacity-60;
+
+      img {
+        @apply size-5;
+      }
+    }
+
+    .pu-btn-neutral {
+      @apply border-pu-300 bg-white text-pu-600 hover:bg-pu-50;
+    }
+
+    .pu-btn-primary-outline {
+      @apply border-pu-primary bg-white text-pu-primary hover:bg-pu-50;
+    }
+
+    .pu-btn-danger-outline {
+      @apply border-pu-danger bg-white text-pu-danger hover:bg-red-50;
+    }
+
+    .pu-btn-primary {
+      @apply border-0 bg-pu-action text-white hover:bg-pu-primary;
+    }
+  }
+}
+
 @custom-variant dark {
   @media (prefers-color-scheme: dark) {
     @slot;

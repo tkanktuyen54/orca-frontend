@@ -15,8 +15,9 @@ npm start
 Open http://localhost:4202. npm scripts use the project's local Angular CLI.
 
 The development server loads `proxy.conf.json` via `angular.json` and forwards
-`/api` requests to http://localhost:8080. The proxy is for local development;
-production hosting needs its own routing for `/api`.
+`/api` requests to http://localhost:8080 without the `/api` prefix, which the backend
+no longer serves. The proxy is for local development; production hosting needs its
+own routing for `/api`.
 
 ## Formatting
 
@@ -96,3 +97,14 @@ To generate a component using the local CLI:
 ```sh
 npm run ng -- generate component component-name
 ```
+
+## Mua dầu (purchase plans)
+
+`src/app/features/purchase-plans` implements Feature 12.1 Mua dầu: the list at
+`/purchase-plans` (tabs Đơn mua and Kế hoạch mua › Chính thức / Chờ duyệt), the request
+editor at `/purchase-plans/requests/new` and `/purchase-plans/requests/:id/edit`, the
+request detail with approval at `/purchase-plans/requests/:id?mode=approve`, and the plan
+and order details at `/purchase-plans/plans/:id` and `/purchase-plans/orders/:id`.
+`?actor=admin|creator|approver|viewer` picks the demo actor sent as `X-Purchase-Actor`.
+`purchase-money.ts` mirrors the backend amount formula so line totals match what the
+backend stores.

@@ -1,0 +1,257 @@
+// Bảng danh sách (tách khỏi purchase-list.component.scss để mỗi file dưới ngân sách 8 kB).
+// Bảng: tiêu đề nền #f4f4f5 cao 40, chữ 13 semibold #71717a hoa; hàng lọc cao 56; hàng dữ liệu cao 52, chữ 14 #27272a.
+.list-table {
+  width: 100%;
+  min-width: 900px;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-family: var(--pu-font);
+
+  thead {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+  }
+
+  // Keep selection and code aligned while scrolling either axis.
+  :is(th, td):is(.check, [data-column='code']) {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+  }
+
+  &.with-selection :is(th, td)[data-column='code'] {
+    left: 48px;
+  }
+
+  @media (max-width: 639px) {
+    :is(th, td)[data-column='code'] {
+      max-width: 136px;
+      padding-inline: 8px;
+    }
+
+    .code {
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+
+    .th-label {
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  }
+
+  thead tr:first-child th {
+    &:not(.check, [data-column='code']) {
+      position: relative;
+    }
+    height: 40px;
+    padding: 0 16px;
+    border-top: 1px solid var(--pu-n200);
+    background: var(--pu-n100);
+    color: var(--pu-n500);
+    font: 600 13px/1.4 var(--pu-font);
+    letter-spacing: -0.26px;
+    text-align: start;
+    text-transform: uppercase;
+    white-space: nowrap;
+
+    + th::before {
+      position: absolute;
+      top: 7px;
+      left: 0;
+      width: 1px;
+      height: 26px;
+      background: var(--pu-n300);
+      content: '';
+    }
+
+    &.end .th {
+      justify-content: flex-end;
+    }
+  }
+
+  .th {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+  }
+
+  .th-caret {
+    padding: 4px;
+    box-sizing: content-box;
+  }
+
+  td {
+    height: 52px;
+    padding: 0 16px;
+    border-top: 1px solid var(--pu-n200);
+    background: #fff;
+    color: var(--pu-n800);
+    font: 400 14px/1.4 var(--pu-font);
+    letter-spacing: -0.28px;
+    vertical-align: middle;
+    white-space: nowrap;
+
+    &.end {
+      text-align: end;
+    }
+  }
+
+  .check {
+    width: 48px;
+    min-width: 48px;
+    padding-inline: 16px 0;
+  }
+
+  &[data-kind='orders'] :is(th, td) {
+    padding-inline: 12px;
+  }
+
+  &[data-kind='plans'] [data-column='supplier'] {
+    width: 27%;
+  }
+}
+
+.filter-row th {
+  height: 56px;
+  padding: 0 16px;
+  border-top: 1px solid var(--pu-n200);
+  background: #fff;
+  font-weight: 400;
+  text-align: start;
+}
+
+.filter-row .filter-input,
+.filter-row .date-range {
+  width: 100%;
+  min-width: 0;
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--pu-n200);
+  border-radius: 8px;
+  background-color: #fff;
+  color: var(--pu-n900);
+  font: 400 12px/1.4 var(--pu-font);
+  letter-spacing: -0.12px;
+
+  &::placeholder {
+    color: var(--pu-n400);
+  }
+}
+
+.pu-select.filter-input {
+  padding-right: 32px;
+  background-position: right 6px center;
+  background-size: 20px 20px;
+
+  &:has(option[value='']:checked) {
+    color: var(--pu-n400);
+  }
+
+  option {
+    color: var(--pu-n900);
+  }
+}
+
+.filter-row .filter-code {
+  padding-right: 32px;
+  background: #fff url('/purchase-plans/search.svg') no-repeat right 10px center / 16px;
+}
+
+.date-range {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+
+  .date-input {
+    width: 0;
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: var(--pu-n900);
+    font: 400 12px/1.4 var(--pu-font);
+
+    &::placeholder {
+      color: var(--pu-n400);
+    }
+
+    &::-webkit-calendar-picker-indicator {
+      display: none;
+    }
+  }
+
+  img {
+    flex: none;
+  }
+}
+
+.data-row:hover td {
+  background: var(--pu-n50);
+}
+
+.supplier-cell,
+.person {
+  > span:last-child {
+    display: grid;
+    gap: 2px;
+  }
+
+  strong {
+    color: var(--pu-n800);
+    font: 500 14px/1.4 var(--pu-font);
+  }
+
+  small {
+    color: var(--pu-n400);
+    font: 400 12px/1.4 var(--pu-font);
+  }
+}
+
+.filter-row {
+  select.filter-input {
+    width: 100%;
+    min-width: 132px;
+    max-width: 100%;
+    field-sizing: content;
+  }
+
+  select[aria-label='Lọc theo trạng thái'] {
+    min-width: 110px;
+  }
+
+  .range .filter-input {
+    width: 0;
+    flex: 1;
+    min-width: 56px;
+    padding: 0 8px;
+    text-align: right;
+  }
+
+  .date-range {
+    min-width: 148px;
+    gap: 4px;
+    padding: 0 8px;
+  }
+}
+
+.supplier-cell > span:last-child,
+.person > span:last-child {
+  max-width: 180px;
+  overflow: hidden;
+
+  strong,
+  small {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+.list-table th.actions,
+.list-table td.actions {
+  width: auto;
+  padding-inline: 4px 12px;
+}

@@ -1,0 +1,77 @@
+// Header 394:10388, thân và footer Container_total của các frame toàn trang.
+.flow-trail {
+  &::before {
+    position: absolute;
+    top: 15px;
+    right: 0;
+    left: 0;
+    height: 1px;
+    background: var(--color-pu-400);
+    content: '';
+  }
+
+  &.active::before {
+    background: var(--color-pu-active);
+  }
+}
+
+.flow-symbol {
+  img {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 32px;
+    height: 32px;
+  }
+
+  .step-ring {
+    top: -2px;
+    left: -2px;
+    width: 36px;
+    height: 36px;
+  }
+
+  .icon {
+    top: 7px;
+    left: 7px;
+    width: 18px;
+    height: 18px;
+  }
+
+  // oil barrel 12.6 × 15 trong ô 18, lật dọc như Figma (-rotate-180 -scale-x-100).
+  .flip {
+    top: 8.5px;
+    left: 9.7px;
+    width: 12.6px;
+    height: 15px;
+    transform: scaleY(-1);
+  }
+}
+
+.flow-toast {
+  position: fixed;
+  top: 72px;
+  right: 16px;
+  z-index: 8;
+  max-width: min(440px, calc(100% - 32px));
+  padding: 10px 14px;
+  border: 1px solid var(--color-pu-200);
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 6px 20px rgb(39 39 42 / 15%);
+  white-space: pre-line;
+
+  &.danger {
+    border-color: #ffc1c1;
+    background: #fff0f0;
+    color: var(--color-pu-danger);
+  }
+}
+
+@media (max-height: 540px) {
+  .flow {
+    height: auto;
+    min-height: 100dvh;
+    grid-template-rows: auto 1fr auto;
+  }
+}

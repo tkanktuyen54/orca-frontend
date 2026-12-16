@@ -1,0 +1,291 @@
+// Mẫu của màn toàn trang (card, sidebar, người phụ trách, tiêu đề, footer); dùng cùng purchase-ui.scss.
+// Card 12px (Đề xuất nhà cung cấp, Thông tin khác).
+.pu-card {
+  overflow: hidden;
+  border: 1px solid var(--pu-n200);
+  border-radius: 12px;
+  background: #fff;
+}
+
+.pu-card-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 15px 11px;
+  border-bottom: 1px solid var(--pu-n200);
+  color: var(--pu-n800);
+  font: 600 16px/1.4 var(--pu-font);
+
+  img {
+    width: 20px;
+    height: 20px;
+  }
+
+  .pu-card-aside {
+    flex: 1;
+    overflow: hidden;
+    color: var(--pu-n400);
+    font: 500 14px/1.4 var(--pu-font);
+    letter-spacing: -0.28px;
+    text-align: right;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+.pu-card-main {
+  padding-top: 11px;
+
+  &.with-banner .pu-card-head {
+    padding-bottom: 14px;
+  }
+}
+
+// Title-section của sidebar: nền #f4f4f4, px 16 py 12.
+.pu-side-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 15px;
+  border-bottom: 1px solid var(--pu-n200);
+  background: #f4f4f4;
+  color: var(--pu-n800);
+  font: 600 16px/1.4 var(--pu-font);
+
+  img {
+    width: 20px;
+    height: 20px;
+  }
+}
+
+.pu-side-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  padding: 16px 15px 15px;
+
+  > .pu-info-label {
+    margin-bottom: -6px;
+  }
+}
+
+.pu-info-label {
+  color: var(--pu-n500);
+  font: 600 13px/1.4 var(--pu-font);
+}
+
+// Card người phụ trách: nền #fafafa, viền, bo 12, avatar 36.
+.pu-person {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--pu-n200);
+  border-radius: 12px;
+  background: var(--pu-n50);
+
+  &.supplier-person {
+    padding-block: 7px;
+  }
+
+  .pu-person-text {
+    display: grid;
+    flex: 1;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  strong {
+    overflow: hidden;
+    color: var(--pu-n900);
+    font: 600 14px/1.4 var(--pu-font);
+    letter-spacing: -0.28px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  small {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--pu-n400);
+    font: 500 12px/1.4 var(--pu-font);
+    letter-spacing: -0.24px;
+
+    i {
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--pu-n300);
+    }
+  }
+
+  .pu-person-go {
+    display: grid;
+    width: 20px;
+    height: 20px;
+    place-items: center;
+    border-radius: 50px;
+    background: var(--pu-success-200);
+
+    img {
+      width: 8px;
+      height: 8px;
+    }
+  }
+}
+
+.pu-note {
+  width: fit-content;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--pu-n100);
+  color: var(--pu-n600);
+  font: italic 400 14px/1.4 var(--pu-font);
+  letter-spacing: -0.28px;
+}
+
+// Thân 2 cột: main co giãn, sidebar 360, cách 24.
+.pu-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  align-items: start;
+  gap: 24px;
+}
+
+.pu-side {
+  display: grid;
+  min-width: 0;
+  gap: 16px;
+}
+
+@media (max-width: 1100px) {
+  .pu-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+// Footer Container_total: px 24 py 16; nhãn 12 đậm xám hoa, giá trị 14 semibold, vạch ngăn 32 px.
+.pu-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 16px 24px;
+
+  @media (max-width: 1100px) {
+    gap: 16px;
+    overflow-x: auto;
+    padding: 10px 12px;
+    white-space: nowrap;
+
+    .pu-footer-items {
+      flex-wrap: nowrap;
+    }
+  }
+}
+
+.pu-footer-items {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 24px;
+  margin: 0;
+}
+
+.pu-footer-item {
+  position: relative;
+  display: grid;
+  gap: 6px;
+  min-width: 100px;
+
+  dt {
+    color: var(--pu-n400);
+    font: 700 12px/1.4 var(--pu-font);
+    text-transform: uppercase;
+  }
+
+  dd {
+    margin: 0;
+    color: var(--pu-n900);
+    font: 400 14px/1.4 var(--pu-font);
+    letter-spacing: -0.28px;
+  }
+
+  &:first-child dd,
+  .total {
+    font-weight: 600;
+  }
+
+  + .pu-footer-item {
+    margin-inline-start: 24px;
+
+    &::before {
+      position: absolute;
+      top: 50%;
+      left: -24px;
+      width: 1px;
+      height: 32px;
+      background: var(--pu-n300);
+      content: '';
+      transform: translateY(-50%);
+    }
+  }
+
+  .total {
+    color: var(--pu-success);
+  }
+
+  .discount {
+    color: var(--pu-danger);
+  }
+}
+
+.pu-footer-end {
+  display: grid;
+  min-height: 59px;
+  justify-items: end;
+  gap: 6px;
+  padding: 7px 11px;
+  border: 1px solid var(--pu-n200);
+  border-radius: 8px;
+  background: var(--pu-n100);
+
+  span {
+    color: var(--pu-n400);
+    font: 700 12px/1.4 var(--pu-font);
+    text-transform: uppercase;
+  }
+
+  strong {
+    color: var(--pu-n900);
+    font: 600 14px/1.4 var(--pu-font);
+  }
+
+  &.grand {
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+
+    span {
+      color: var(--pu-n800);
+    }
+
+    strong {
+      color: var(--pu-success);
+      font-size: 20px;
+      line-height: 21px;
+      font-weight: 700;
+    }
+  }
+}
+
+// Người phụ trách dạng dòng (Thông tin khác của 580:9021).
+.pu-person.plain {
+  padding: 0;
+  border: 0;
+  background: transparent;
+}

@@ -1,0 +1,312 @@
+<app-purchase-flow [steps]="steps()" [showCurrentLabel]="!lines().length" (closed)="close()">
+  <div flowTitle class="pu-title">
+    <div class="pu-title-row">
+      <h1>Kế hoạch mua dầu</h1>
+      <app-purchase-status-tag [status]="detail()?.status ?? 'draft'" />
+    </div>
+    @if (detail()?.code; as code) {
+      <p>{{ code }}</p>
+    }
+  </div>
+  <ng-container flowActions>
+    <button type="button" class="pu-btn pu-btn-neutral" (click)="close()">
+      <img src="purchase-plans/x-gray.svg" alt="" />Hủy
+    </button>
+    <button
+      type="button"
+      class="pu-btn pu-btn-primary-outline"
+      [disabled]="saving() || !lookups() || !editable()"
+      (click)="save('draft')"
+    >
+      <img src="purchase-plans/floppy-disk.svg" alt="" />Lưu nháp
+    </button>
+    <button
+      type="button"
+      class="pu-btn pu-btn-primary"
+      [disabled]="saving() || !lookups() || !editable()"
+      (click)="save('submit')"
+    >
+      <img src="purchase-plans/plus-white-20.svg" alt="" />{{ detail() ? 'Cập nhật' : 'Tạo mới' }}
+    </button>
+  </ng-container>
+
+  @if (loadError()) {
+    <p class="pu-message" role="alert">{{ loadError() }}</p>
+  } @else if (!lookups()) {
+    <p class="pu-message" role="status">Đang tải…</p>
+  } @else if (!editable()) {
+    <p class="pu-message" role="alert">Yêu cầu này không thể chỉnh sửa ở trạng thái hiện tại.</p>
+  } @else {
+    <div class="pu-layout min-h-[calc(100%-8px)]">
+      <section
+        class="pu-card pu-card-main flex min-w-0 flex-col"
+        [class]="lines().length ? '' : 'min-h-[440px] min-[1101px]:self-stretch'"
+        aria-labelledby="lines-title"
+      >
+        <header class="pu-card-head">
+          <img src="purchase-plans/factory.svg" alt="" />
+          <span id="lines-title">Đề xuất nhà cung cấp</span>
+          <span class="pu-card-aside">{{ lines().length }} nhà cung cấp</span>
+        </header>
+
+        @if (!lines().length) {
+          <div
+            class="empty flex flex-1 flex-col items-center justify-center gap-6 px-4 pt-6 pb-14 text-center"
+          >
+            <span class="grid size-40 place-items-center"
+              ><img src="purchase-plans/empty-suppliers.svg" alt="" width="123" height="122"
+            /></span>
+            <div class="grid gap-3 leading-[1.4]">
+              <strong class="text-sm leading-[1.4] font-semibold text-pu-900"
+                >Chưa có nhà cung cấp nào được chọn!</strong
+              >
+              <p class="text-[13px] text-pu-600" [attr.role]="errorOf('lines') ? 'alert' : null">
+                Vui lòng thêm nhà cung cấp để tiếp tục tạo kế hoạch mua dầu!
+              </p>
+            </div>
+            <button type="button" class="pu-btn pu-btn-primary-outline" (click)="addLine()">
+              <img src="purchase-plans/plus-green.svg" alt="" />Thêm mới
+            </button>
+          </div>
+        } @else {
+          <ol class="lines" cdkDropList (cdkDropListDropped)="drop($event)">
+            @for (line of lines(); track line.key; let index = $index) {
+              <li class="line" cdkDrag [attr.data-line]="index">
+                <div class="flex min-w-0 items-start gap-3 max-sm:flex-wrap">
+                  <button
+                    type="button"
+                    class="handle"
+                    cdkDragHandle
+                    [attr.aria-label]="'Kéo để đổi thứ tự dòng ' + (index + 1)"
+                  >
+                    <img src="purchase-plans/grip-dots.svg" alt="" width="16" height="16" />
+                  </button>
+                  <span class="position">{{ index + 1 }}</span>
+                  <div class="fields">
+                    <div class="field supplier">
+                      <label class="pu-field-label" [for]="'supplier-' + line.key"
+                        >Nhà cung cấp <span class="required">*</span></label
+                      >
+                      <div class="with-avatar" [class.has-avatar]="line.supplierId !== null">
+                        @if (supplierName(line.supplierId); as name) {
+                          <span class="pu-avatar sm square" aria-hidden="true">{{
+                            mark(name)
+                          }}</span>
+                        }
+                        <select
+                          class="pu-select"
+                          name="supplier"
+                          [id]="'supplier-' + line.key"
+                          [attr.aria-invalid]="
+                            errorOf('lines[' + index + '].supplierId') ? true : null
+                          "
+                          (change)="setSupplier(index, $any($event.target).value)"
+                        >
+                          <option value="">Chọn nhà cung cấp</option>
+                          @for (supplier of suppliers(); track supplier.id) {
+                            <option
+                              [value]="supplier.id"
+                              [selected]="supplier.id === line.supplierId"
+                              [disabled]="supplierTaken(index, supplier.id)"
+                            >
+                              {{ supplier.code }} - {{ supplier.name }}
+                            </option>
+                          }
+                        </select>
+                      </div>
+                      @if (errorOf('lines[' + index + '].supplierId'); as message) {
+                        <p class="pu-field-error">{{ message }}</p>
+                      }
+                    </div>
+                    <div class="field quantity">
+                      <label class="pu-field-label" [for]="'quantity-' + line.key"
+                        >Số lượng <span class="required">*</span></label
+                      >
+                      <div class="suffixed">
+                        <input
+                          class="pu-input"
+                          name="quantity"
+                          inputmode="numeric"
+                          [id]="'quantity-' + line.key"
+                          [value]="line.quantity ?? ''"
+                          [attr.aria-invalid]="
+                            errorOf('lines[' + index + '].quantityLiters') ? true : null
+                          "
+                          (input)="setQuantity(index, $any($event.target).value)"
+                        />
+                        <span>L</span>
+                      </div>
+                      @if (errorOf('lines[' + index + '].quantityLiters'); as message) {
+                        <p class="pu-field-error">{{ message }}</p>
+                      }
+                    </div>
+                    <div class="field discount">
+                      <span class="pu-field-label">Chiết khấu</span>
+                      <div class="discount-pair">
+                        <div class="suffixed percent">
+                          <input
+                            class="pu-input"
+                            name="discountPercent"
+                            inputmode="decimal"
+                            aria-label="Chiết khấu theo phần trăm"
+                            [value]="line.discountPercent"
+                            (input)="setDiscountPercent(index, $any($event.target).value)"
+                          />
+                          <span>%</span>
+                        </div>
+                        <span class="dash" aria-hidden="true">-</span>
+                        <div class="suffixed amount">
+                          <input
+                            class="pu-input"
+                            name="discountAmount"
+                            inputmode="numeric"
+                            aria-label="Chiết khấu theo số tiền"
+                            [value]="line.discountAmount ? number(line.discountAmount) : ''"
+                            [attr.aria-invalid]="
+                              errorOf('lines[' + index + '].discountAmount') ? true : null
+                            "
+                            (input)="setDiscountAmount(index, $any($event.target).value)"
+                          />
+                          <span>đ</span>
+                        </div>
+                      </div>
+                      @if (errorOf('lines[' + index + '].discountAmount'); as message) {
+                        <p class="pu-field-error">{{ message }}</p>
+                      }
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    class="remove"
+                    [attr.aria-label]="'Xoá dòng ' + (index + 1)"
+                    (click)="removeLine(index)"
+                  >
+                    <img src="purchase-plans/trash-gray.svg" alt="" width="20" height="20" />
+                  </button>
+                </div>
+                <dl
+                  class="line-amounts grid min-h-[69px] min-w-0 grid-cols-[1.2fr_2fr_2fr] rounded-[8px] border border-[#c6e3cd] bg-[#f1f7f3] px-6 py-[11px] max-sm:grid-cols-1 max-sm:gap-2 max-sm:px-3"
+                >
+                  <div>
+                    <dt>Đơn giá sau CK</dt>
+                    <dd>{{ money(amounts()[index].unitPriceAfterDiscount) }}</dd>
+                  </div>
+                  <div>
+                    <dt>Thuế VAT</dt>
+                    <dd class="vat">{{ money(amounts()[index].vatAmount) }}</dd>
+                  </div>
+                  <div>
+                    <dt>Thành tiền</dt>
+                    <dd class="total">{{ money(amounts()[index].totalAmount) }}</dd>
+                  </div>
+                </dl>
+              </li>
+            }
+          </ol>
+          @if (errorOf('lines'); as message) {
+            <p class="pu-field-error lines-error" role="alert">{{ message }}</p>
+          }
+          <button
+            type="button"
+            class="add-line mx-4 mt-3 mb-3 flex h-10 cursor-pointer items-center justify-center gap-1.5 rounded-[8px] border border-dashed border-pu-active bg-[#f1f7f3] text-sm font-bold text-pu-primary hover:bg-[#e3f0e6] disabled:cursor-not-allowed disabled:opacity-50"
+            [disabled]="lines().length >= maxLines"
+            (click)="addLine()"
+          >
+            <img src="purchase-plans/plus-green.svg" alt="" width="20" height="20" />Thêm nhà cung
+            cấp
+          </button>
+        }
+      </section>
+
+      <aside class="pu-card side">
+        <header class="pu-side-head">Thông tin khác</header>
+        <div class="pu-side-body">
+          <div class="field">
+            <label class="pu-field-label" for="responsible"
+              >Người phụ trách <span class="required">*</span></label
+            >
+            <div class="with-avatar" [class.has-avatar]="responsibleId() !== null">
+              @if (responsibleName(); as name) {
+                <span class="pu-avatar sm" aria-hidden="true">{{ initial(name) }}</span>
+              }
+              <select
+                id="responsible"
+                class="pu-select"
+                [attr.aria-invalid]="errorOf('responsibleId') ? true : null"
+                (change)="setResponsible($any($event.target).value)"
+              >
+                <option value="">Chọn người phụ trách</option>
+                @for (employee of employees(); track employee.id) {
+                  <option [value]="employee.id" [selected]="employee.id === responsibleId()">
+                    {{ employee.code }} - {{ employee.fullName }}
+                  </option>
+                }
+              </select>
+            </div>
+            @if (errorOf('responsibleId'); as message) {
+              <p class="pu-field-error">{{ message }}</p>
+            }
+          </div>
+          <div class="field">
+            <label class="pu-field-label" for="note">Ghi chú</label>
+            <div class="note-box group">
+              <textarea
+                id="note"
+                placeholder="Nhập thông tin ghi chú..."
+                [maxLength]="maxNote"
+                [value]="note()"
+                (input)="setNote($any($event.target).value)"
+              ></textarea>
+              <span class="counter group-focus-within:visible" [class.invisible]="!note().length"
+                >{{ note().length }}/{{ maxNote }}</span
+              >
+            </div>
+            @if (errorOf('note'); as message) {
+              <p class="pu-field-error">{{ message }}</p>
+            }
+          </div>
+        </div>
+      </aside>
+    </div>
+  }
+
+  <div flowFooter class="pu-footer">
+    <dl class="pu-footer-items">
+      <div class="pu-footer-item">
+        <dt>Giá niêm yết</dt>
+        <dd>{{ number(price()) }} đ/L</dd>
+      </div>
+      <div class="pu-footer-item">
+        <dt>Thuế VAT</dt>
+        <dd>{{ vat() }}%</dd>
+      </div>
+      <div class="pu-footer-item">
+        <dt>Lượng dầu nhập tối đa</dt>
+        <dd>{{ liters(lookups()?.maxImportLiters) }}</dd>
+      </div>
+      <div class="pu-footer-item">
+        <dt>Số lựa chọn</dt>
+        <dd>{{ lines().length || '-' }}</dd>
+      </div>
+      <div class="pu-footer-item">
+        <dt>Thành tiền</dt>
+        <dd>–</dd>
+      </div>
+    </dl>
+    <div class="pu-footer-end">
+      <span>Thời gian cần nhập hàng</span>
+      <strong>{{ timeDate(requiredAt()) }}</strong>
+    </div>
+  </div>
+
+  @if (leaving()) {
+    <app-purchase-confirm-dialog
+      title="Rời khỏi trang?"
+      message="Dữ liệu chưa được lưu sẽ bị mất. Bạn có chắc muốn rời khỏi trang?"
+      confirmLabel="Rời trang"
+      cancelLabel="Tiếp tục nhập"
+      (confirmed)="answerLeave(true)"
+      (cancelled)="answerLeave(false)"
+    />
+  }
+</app-purchase-flow>

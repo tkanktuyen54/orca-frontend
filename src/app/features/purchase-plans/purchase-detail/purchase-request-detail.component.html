@@ -1,0 +1,209 @@
+<app-purchase-flow [steps]="steps()" (closed)="close()">
+  <ng-container flowTools>
+    @if (detail()) {
+      <app-purchase-history
+        kind="requests"
+        [subjectId]="id"
+        [menu]="menu()"
+        (selected)="menuAction($event)"
+      />
+    }
+  </ng-container>
+
+  <div flowTitle class="pu-title" [class.inline-code]="!approving()">
+    <div class="pu-title-row">
+      <h1>Kế hoạch mua dầu</h1>
+      @if (detail(); as request) {
+        <app-purchase-status-tag [status]="request.status" />
+      }
+    </div>
+    @if (detail()?.code; as code) {
+      <p>{{ code }}</p>
+    }
+  </div>
+
+  <ng-container flowActions>
+    @if (approving()) {
+      <button type="button" class="pu-btn pu-btn-neutral" (click)="setApproveMode(false)">
+        <img src="purchase-plans/x-gray-approve.svg" alt="" />Hủy
+      </button>
+      <button
+        type="button"
+        class="pu-btn pu-btn-primary"
+        [disabled]="busy()"
+        (click)="askApprove()"
+      >
+        <img src="purchase-plans/check-white.svg" alt="" />Phê duyệt
+      </button>
+    } @else {
+      @if (showRecallButton()) {
+        <button type="button" class="pu-btn pu-btn-neutral" (click)="confirming.set('recall')">
+          <img src="purchase-plans/arrow-u-turn-down-left.svg" alt="" />Thu hồi
+        </button>
+      }
+      @if (actions().includes('reject')) {
+        <button
+          type="button"
+          class="pu-btn pu-btn-danger-outline"
+          (click)="rejectError.set(null); rejecting.set(true)"
+        >
+          <img src="purchase-plans/x-red.svg" alt="" />Từ chối
+        </button>
+      }
+      @if (actions().includes('approve')) {
+        <button type="button" class="pu-btn pu-btn-primary" (click)="setApproveMode(true)">
+          <img src="purchase-plans/check-white.svg" alt="" />Phê duyệt
+        </button>
+      }
+    }
+  </ng-container>
+
+  @if (loadError()) {
+    <p class="pu-message" role="alert">{{ loadError() }}</p>
+  } @else if (detail(); as request) {
+    <div class="pu-layout" [class.approval-layout]="approving()">
+      <section
+        class="pu-card pu-card-main"
+        [class.with-banner]="approving()"
+        aria-labelledby="lines-title"
+      >
+        <header class="pu-card-head">
+          <img src="purchase-plans/factory.svg" alt="" />
+          <span id="lines-title">Đề xuất nhà cung cấp</span>
+          @if (!approving()) {
+            <span class="pu-card-aside">{{ request.lines.length }} nhà cung cấp</span>
+          }
+        </header>
+        @if (approving()) {
+          <p
+            class="-mt-px mb-3 flex min-h-9 items-center gap-2 border-y border-[#c9d6fc] bg-[#f3f5fe] px-[15px] py-[7px] text-xs leading-[1.4] font-medium tracking-[-0.02em] text-pu-info"
+          >
+            <img src="purchase-plans/info-fill.svg" alt="" width="20" height="20" />Vui lòng chọn 1
+            nhà cung cấp để xác nhận và chuyển sang bước đặt đơn mua dầu
+          </p>
+        }
+        @if (request.lines.length) {
+          <app-purchase-lines-view
+            [lines]="request.lines"
+            [bestLineId]="request.bestLineId"
+            [selectedLineId]="shownSelection()"
+            [mode]="linesMode()"
+            (selected)="selectedLineId.set($event)"
+          />
+        } @else {
+          <p class="pu-message">Chưa có nhà cung cấp nào được chọn!</p>
+        }
+      </section>
+
+      <aside class="pu-side">
+        @if (request.status === 'approved' && selectedSupplier(); as supplier) {
+          <section class="pu-card">
+            <header class="pu-side-head">
+              <img src="purchase-plans/factory.svg" alt="" />Nhà cung cấp đã chọn
+            </header>
+            <div class="pu-side-body">
+              <span class="pu-info-label">Nhà cung cấp</span>
+              <div class="pu-person">
+                <span class="pu-supplier-mark">{{ mark(supplier.name) }}</span>
+                <span class="pu-person-text"
+                  ><strong>{{ supplier.name }}</strong
+                  ><small>{{ supplier.companyName }}</small></span
+                >
+              </div>
+              <ul class="contact">
+                <li>
+                  <img src="purchase-plans/credit-card.svg" alt="" />Thanh toán
+                  {{ supplier.paymentMethodLabel.toLowerCase() }}
+                </li>
+                <li><img src="purchase-plans/clock.svg" alt="" />{{ supplier.address }}</li>
+                <li><img src="purchase-plans/phone.svg" alt="" />{{ supplier.phone }}</li>
+                <li><img src="purchase-plans/mail.svg" alt="" />{{ supplier.email }}</li>
+              </ul>
+            </div>
+          </section>
+        }
+        <section class="pu-card">
+          <header class="pu-side-head">Thông tin khác</header>
+          <div class="pu-side-body">
+            <span class="pu-info-label">Người phụ trách</span>
+            @if (request.responsible; as person) {
+              <div class="pu-person">
+                <span class="pu-avatar">{{ initials(person.fullName) }}</span>
+                <span class="pu-person-text"
+                  ><strong>{{ person.fullName }}</strong
+                  ><small>{{ person.code }}</small></span
+                >
+                <span class="pu-person-go" aria-hidden="true"
+                  ><img src="purchase-plans/chevron-right.svg" alt=""
+                /></span>
+              </div>
+            } @else {
+              <p>–</p>
+            }
+            @if (request.note) {
+              <span class="pu-info-label">Ghi chú</span>
+              <p class="pu-note">{{ request.note }}</p>
+            }
+            @if (request.rejectReason) {
+              <span class="pu-info-label">Lý do từ chối</span>
+              <p class="reject-reason">{{ request.rejectReason }}</p>
+            }
+          </div>
+        </section>
+      </aside>
+    </div>
+  } @else {
+    <p class="pu-message" role="status">Đang tải…</p>
+  }
+
+  <div flowFooter class="pu-footer">
+    @if (detail(); as request) {
+      <dl class="pu-footer-items">
+        <div class="pu-footer-item">
+          <dt>Giá niêm yết</dt>
+          <dd>{{ number(request.listedPricePerLiter) }} đ/L</dd>
+        </div>
+        <div class="pu-footer-item">
+          <dt>Thuế VAT</dt>
+          <dd>{{ request.vatPercent }}%</dd>
+        </div>
+        <div class="pu-footer-item">
+          <dt>Lượng dầu nhập tối đa</dt>
+          <dd>{{ liters(request.maxImportLiters) }}</dd>
+        </div>
+        <div class="pu-footer-item">
+          <dt>Số lựa chọn</dt>
+          <dd>{{ request.lines.length }}</dd>
+        </div>
+        <div class="pu-footer-item">
+          <dt>Thành tiền</dt>
+          <dd class="total">{{ total() === null ? '--' : money(total()) }}</dd>
+        </div>
+      </dl>
+      <div class="pu-footer-end">
+        <span>Thời gian cần nhập hàng</span>
+        <strong>{{ timeDate(request.requiredAt) }}</strong>
+      </div>
+    }
+  </div>
+
+  @if (rejecting()) {
+    <app-purchase-reject-dialog
+      [busy]="busy()"
+      [serverError]="rejectError()"
+      (confirmed)="reject($event)"
+      (cancelled)="rejecting.set(false)"
+    />
+  }
+  @if (confirming(); as kind) {
+    <app-purchase-confirm-dialog
+      [title]="confirmTitle(kind)"
+      [message]="confirmMessage(kind)"
+      [confirmLabel]="confirmLabel(kind)"
+      [tone]="kind === 'approve' ? 'primary' : 'danger'"
+      [busy]="busy()"
+      (confirmed)="confirm()"
+      (cancelled)="confirming.set(null)"
+    />
+  }
+</app-purchase-flow>
